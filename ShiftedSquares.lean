@@ -15,6 +15,8 @@ SunSquare.Shift.all_iff_top reduces the full inequality to the leading coefficie
 SunSquare.Shift.through_twice_row holds without the leading-coefficient condition.
 The case c = 0 is proved first, as SunSquare.sun_square. All polynomials live in ℤ[X].
 For related results on c = 0 and on scalar thresholds see the accompanying paper.
+The supplement proves inward_eventual, Penultimate.inward_sign, onset_quadratic
+and no_fixed_window for inward shifts c = n - b. See the companion research note.
 All auxiliary divisions in the upper range are in ℚ.
 -/
 
@@ -1797,6 +1799,1592 @@ theorem all_centers_iff (c : ℕ) :
 #print axioms sharp_threshold
 #print axioms all_centers_iff
 
+end SunSquare.Shift
+
+end
+
+/-! ## One additional degree without the stability hypothesis -/
+
+section
+
+open Finset SunSquare.WZ
+namespace SunSquare.Shift
+
+/-- The local quartic stays nonnegative at the first half step past n. -/
+private theorem local_half (n x : ℚ) (hn : 0 < n) :
+    0 ≤ localQ n (n+1/2) x := by
+  let h := n+1/2
+  have hh : 0 < h := by dsimp [h]; positivity
+  have ha : 0 < quarticA n h := by unfold quarticA; positivity
+  have hId :
+      4*quarticA n h*(h*localQ n h x) =
+        (2*quarticA n h*x^2+quarticB n h)^2 +
+        4*n^3*(64*n^4+111*n^3+72*n^2+20*n+2) := by
+    rw [localQ_expand _ _ _ hh]
+    unfold quarticA quarticB quarticC
+    dsimp [h]; ring
+  have hp : 0 ≤ 4*quarticA n h*(h*localQ n h x) := by rw [hId]; positivity
+  exact nonneg_of_mul_nonneg_right (nonneg_of_mul_nonneg_right hp (by positivity)) hh
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 18000 in
+private theorem cleared_half_pos (z v : ℚ) (hz : 0 ≤ z) (hv : 0 ≤ v) :
+    0 ≤ cleared (z+v+1) (z+2*v+2) (z+1) := by
+  unfold cleared upperMean quarticMean quarticA quarticB quarticC edgeQuot incoming outgoing
+  ring_nf
+  positivity
+
+private theorem cleared_half_zero (z : ℚ) (hz : 0 ≤ z) :
+    0 ≤ cleared (z+2) (2*z+5) 0 := by
+  unfold cleared upperMean quarticMean quarticA quarticB quarticC edgeQuot incoming outgoing
+  ring_nf
+  positivity
+
+private theorem bound_half (n b a : ℕ) (hn : 2 ≤ n) (hnb : n < b) (hd : a+b=2*n+1) :
+    0 ≤ ((b:ℚ)-a+1)*upperMean n b a + 2*(((a:ℚ)+b)/2)*
+       boundary n b (a+b) a b (fun _ _ => fluxScale n (((a:ℚ)+b)/2)) := by
+  have hn' : (2:ℚ) ≤ n := by exact_mod_cast hn
+  have hb' : (n:ℚ)+1 ≤ b := by exact_mod_cast hnb
+  have hd' : (a:ℚ)+b=2*n+1 := by exact_mod_cast hd
+  have ha' : (0:ℚ) ≤ a := by positivity
+  have hden : 0 < (n:ℚ)+a-1 := by linarith
+  apply nonneg_of_mul_nonneg_right _ (by positivity : 0 < 30*(((n:ℚ)+a-1)*(b+1))^2)
+  rw [cleared_eq n b a hn hnb]
+  apply mul_nonneg (by linarith)
+  by_cases hh : a=0
+  · subst a
+    have he : (n:ℚ) = ((n:ℚ)-2)+2 := by ring
+    have hf : (b:ℚ) = 2*((n:ℚ)-2)+5 := by push_cast at hd'; linarith
+    simpa only [← he, ← hf, Nat.cast_zero] using cleared_half_zero ((n:ℚ)-2) (by linarith)
+  · have ha₁ : (1:ℚ) ≤ a := by exact_mod_cast (show 1≤a by omega)
+    convert cleared_half_pos ((a:ℚ)-1) ((b:ℚ)-n-1) (by linarith) (by linarith) using 2 <;> linarith
+private theorem upper_half (n b a : ℕ) (hn : 1 ≤ n) (hnb : n < b) (hd : a+b = 2*n+1)
+    (bound : let h : ℚ := ((a:ℚ)+b)/2
+             0 ≤ ((b:ℚ)-a+1) * quarticMean (quarticA n h) (quarticB n h) (quarticC n h) (b-a) +
+               2*h * boundary n b (a+b) a b (fun _ _ => fluxScale n h)) :
+    0 ≤ (D n b).coeff (a+b) := by
+  let h : ℚ := ((a:ℚ)+b)/2
+  let H : ℕ → ℕ → ℚ := fun _ _ => fluxScale n h
+  have hn' : 0 < (n:ℚ) := by exact_mod_cast (show 0 < n by omega)
+  have hnb' : (n:ℚ) < b := by exact_mod_cast hnb
+  have hd' : (a:ℚ)+b = 2*n+1 := by exact_mod_cast hd
+  have hh : 0 < h := by dsimp [h]; linarith [Nat.cast_nonneg (α := ℚ) a]
+  have hsum : h * (∑ i ∈ Icc a b, localQ n h ((i:ℚ)-h)) =
+      ((b:ℚ)-a+1)*quarticMean (quarticA n h) (quarticB n h) (quarticC n h) (b-a) := by
+    rw [mul_sum]
+    simp_rw [localQ_expand _ _ _ hh]
+    exact quartic_sum _ _ _ a b (by omega)
+  have hbare : 0 ≤ (∑ i ∈ Icc a b, localQ n h ((i:ℚ)-h)) +
+      2 * boundary n b (a+b) a b H := by
+    apply nonneg_of_mul_nonneg_right _ hh
+    rw [mul_add, hsum, ← mul_assoc, mul_comm h 2]
+    exact bound
+  have hloc (i : ℕ) (hi : i ≤ b) : Dsym n i (a+b-i) + G n i (a+b-i) H =
+      localQ n h ((i:ℚ)-h) := by
+    have he : (i:ℚ) + ((a+b-i:ℕ):ℚ) = (a:ℚ)+b := by
+      exact_mod_cast (show i+(a+b-i)=a+b by omega)
+    have hv := localQ_eq n i (a+b-i)
+    rw [he, show ((i:ℚ)-((a+b-i:ℕ):ℚ))/2 = (i:ℚ)-((a:ℚ)+b)/2 by linarith] at hv
+    exact hv
+  have hw : 0 ≤ W n a b := by unfold W u raw; positivity
+  have hwgt := mul_nonneg hw hbare
+  rw [mul_add, mul_sum, ← mul_assoc (W n a b), mul_comm (W n a b) 2] at hwgt
+  have he := certificate_identity n b (a+b) hn (by omega) (by omega) H (fun _ _ => rfl)
+  rw [Nat.add_sub_cancel, min_eq_left (by omega : b ≤ a+b)] at he
+  have hs : 0 ≤ 2*(n:ℚ)^4*(n+1)^2*((D n b).coeff (a+b) : ℚ) := by
+    rw [he]
+    refine hwgt.trans (add_le_add_right ?_ _)
+    apply sum_le_sum
+    intro i hi
+    obtain ⟨hai,hib⟩ := mem_Icc.mp hi
+    rw [hloc i hib]
+    exact mul_le_mul_of_nonneg_right (W_min n a b i (a+b-i) hn hai (by omega) (by omega))
+      (by rw [show h = (n:ℚ)+1/2 by dsimp [h]; linarith]; exact local_half _ _ hn')
+  exact_mod_cast nonneg_of_mul_nonneg_right hs (by positivity : 0 < 2*(n:ℚ)^4*(n+1)^2)
+
+
+/-- Once the degree is reached the middle convolution is unchanged and the
+    positive convolution can only gain terms. -/
+private theorem enlarge (n b d : ℕ) (hdb : d ≤ b) :
+    (D n d).coeff d ≤ (D n b).coeff d := by
+  rw [coeff_D,coeff_D]
+  have hm : conv n d n d d = conv n b n b d := by
+    apply sum_congr rfl
+    intro i hi
+    have hi' := mem_range.mp hi
+    simp [a, show i ≤ d by omega, show d-i ≤ d by omega,
+      show i ≤ b by omega, show d-i ≤ b by omega]
+  rw [hm]; apply sub_le_sub_right
+  apply sum_le_sum
+  intro i hi
+  have hi' := mem_range.mp hi
+  by_cases h : i ≤ d-1
+  · simp [a,h,show i ≤ b-1 by omega,show d-i ≤ d+1 by omega,show d-i ≤ b+1 by omega]
+  · simp [a,h,show d-i ≤ d+1 by omega,show d-i ≤ b+1 by omega]
+    split <;> positivity
+
+private theorem finite_half (n b : ℕ) (hn : 1≤n) (hnb : n<b) (hbd : b ≤ 2*n+1) :
+    0 ≤ (D n b).coeff (2*n+1) := by
+  by_cases h : n=1
+  · subst n
+    interval_cases b <;> norm_num [coeff_D,conv,a,sum_range_succ,Nat.choose]
+  let c := 2*n+1-b
+  have he : c+b=2*n+1 := by dsimp [c]; omega
+  rw [← he]
+  exact upper_half n b c hn hnb he (bound_half n b c (by omega) hnb he)
+
+/-- An unconditional extra degree, even when the top coefficient is negative. -/
+theorem first_above_twice_row (n b : ℕ) (hn : 1≤n) (hnb : n≤b) :
+    0 ≤ (D n b).coeff (2*n+1) := by
+  rcases hnb.eq_or_lt with he | he
+  · subst b; rw [coeff_above_support n n _ hn (by omega)]
+  by_cases hd : b ≤ 2*n+1
+  · exact finite_half n b hn he hd
+  · exact (finite_half n (2*n+1) hn (by omega) le_rfl).trans (enlarge n b _ (by omega))
+
+#print axioms first_above_twice_row
+end SunSquare.Shift
+
+end
+
+/-! ## Nonnegative coefficients near the top for inward shifts -/
+
+section
+
+open Finset
+namespace SunSquare.Shift
+
+
+/-- The furthest index from the row is b-r. The same stability test
+therefore controls the entire inward interval. -/
+theorem inward_stable_range (b c r k : ℕ) (hr : r ≤ b) (hk : b-r ≤ k) (hkb : k ≤ b)
+    (hst : 2*(c+r)^2 ≤ 2*b+c+1-r) : stable (b+c) k := by
+  unfold stable
+  push_cast
+  have hL : 0 ≤ (b:ℤ)+c-k := by omega
+  have hH : (b:ℤ)+c-k ≤ c+r := by omega
+  have hs := pow_le_pow_left₀ hL hH 2
+  have hst' : 2*(c+r)^2+r ≤ 2*b+c+1 := by omega
+  have hstZ : 2*((c:ℤ)+r)^2+r ≤ 2*b+c+1 := by exact_mod_cast hst'
+  omega
+
+private theorem inward_pair (n i j : ℕ) (hn : 1 ≤ n) (hi : 1 ≤ i) (hj : 1 ≤ j)
+    (hsi : stable n i) (hsj : stable n j) :
+    2*prodMid n i j ^2 ≤ prodStep n i j ^2 + prodStep n j i ^2 := by
+  have h₁ := (sign_bin n i hn hi).mpr hsi
+  have h₂ := (sign_bin n j hn hj).mpr hsj
+  have hm := mul_le_mul h₁ h₂ (sq_nonneg _) (mul_nonneg (bin_pos _ _).le (bin_pos _ _).le)
+  have hdis := sq_nonneg (prodStep n i j - prodStep n j i)
+  unfold prodStep prodMid at *
+  nlinarith only [hm,hdis]
+
+theorem inward_window_of_stable (b c r : ℕ) (hr : r < b)
+    (hst : 2*(c+r)^2 ≤ 2*b+c+1-r) : 0 ≤ (D (b+c) b).coeff (2*b-r) := by
+  let d := 2*b-r
+  let n := b+c
+  have hdb : d ≤ 2*b := by dsimp [d]; omega
+  have hbd : b < d := by dsimp [d]; omega
+  have hs (k : ℕ) (hlo : d-b ≤ k) (hhi : k ≤ b) : stable n k := by
+    dsimp [d] at hlo
+    exact inward_stable_range b c r k hr.le (by omega) hhi hst
+  have hp : (∑ i ∈ Icc (d-b) b, 2*prodMid n i (d-i)^2) ≤
+      ∑ i ∈ Icc (d-b) b, (prodStep n i (d-i)^2 + prodStep n (d-i) i^2) := by
+    apply sum_le_sum
+    intro i hi
+    simp only [mem_Icc] at hi
+    exact inward_pair n i (d-i) (by dsimp [n]; omega) (by omega) (by omega)
+      (hs i hi.1 hi.2) (hs (d-i) (by omega) (by omega))
+  rw [←mul_sum,sum_add_distrib,reflStep n b d hbd hdb] at hp
+  change 0 ≤ (D n b).coeff d
+  rw [coeff_D,convShift n b d hbd hdb,convInt,min_eq_left (by omega),sub_nonneg]
+  simpa only [prodMid,mul_pow] using (show
+    (∑ i ∈ Icc (d-b) b, prodMid n i (d-i)^2) ≤
+      ∑ i ∈ Icc (d-b) b, prodStep n i (d-i)^2 by omega)
+
+theorem inward_window (c r : ℕ) (hc : 150 ≤ c) (hr : r ≤ 4*c) :
+    0 ≤ (D (29*c^2+c) (29*c^2)).coeff (2*(29*c^2)-r) := by
+  have hq : c ≤ c^2 := by nlinarith [Nat.zero_le ((c-1)^2)]
+  apply inward_window_of_stable _ _ _ (by omega)
+  have hl : c+r ≤ 5*c := by omega
+  have hs := Nat.pow_le_pow_left hl 2
+  have he : 2*(c+r)^2+r ≤ 2*(29*c^2)+c+1 := by nlinarith
+  omega
+
+#print axioms inward_window_of_stable
+#print axioms inward_window
+
+end SunSquare.Shift
+
+end
+
+/-! ## The sharp sign test for the penultimate coefficient -/
+
+section
+
+open Finset
+open SunSquare.WZ
+namespace SunSquare.Shift
+
+namespace Penultimate
+
+private def bin (n k : ℕ) : ℚ := (n+k).choose k
+private theorem bin_pos (n k : ℕ) : 0 < bin n k := by
+  unfold bin
+  exact_mod_cast Nat.choose_pos (show k ≤ n+k by omega)
+
+private theorem row_step (n k : ℕ) : ((n:ℚ)+1)*bin (n+1) k = ((n:ℚ)+k+1)*bin n k := by
+  have hh := Nat.choose_mul_succ_eq (n+k) k
+  rw [show n+k+1-k=n+1 by omega,show n+k+1=n+1+k by omega] at hh
+  unfold bin
+  exact_mod_cast (by simpa [Nat.mul_comm, Nat.add_right_comm] using hh.symm :
+    (n+1)*(n+1+k).choose k=(n+k+1)*(n+k).choose k)
+
+private theorem col_step (n k : ℕ) : ((k:ℚ)+1)*bin n (k+1) = ((n:ℚ)+k+1)*bin n k := by
+  have hh := Nat.succ_mul_choose_eq (n+k) k
+  unfold bin
+  exact_mod_cast (by simpa [Nat.mul_comm,Nat.add_assoc] using hh.symm :
+    (k+1)*(n+(k+1)).choose (k+1)=(n+k+1)*(n+k).choose k)
+
+private theorem bin_step (n k : ℕ) :
+    ((n:ℚ)+1)*(k+1)*bin (n+1) (k+1) = ((n:ℚ)+k+1)*(n+k+2)*bin n k := by
+  have hh := col_step (n+1) k
+  push_cast at hh
+  linear_combination ((n:ℚ)+1)*hh+((n:ℚ)+k+2)*row_step n k
+
+private theorem bin_back (n k : ℕ) (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    ((n:ℚ)+k)*((n:ℚ)+k-1)*bin (n-1) (k-1) = (n:ℚ)*k*bin n k := by
+  obtain ⟨u,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show n≠0 by omega)
+  obtain ⟨v,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show k≠0 by omega)
+  simp only [Nat.succ_sub_one, Nat.cast_succ]
+  linear_combination -bin_step u v
+
+
+private theorem raw_prev (r k : ℕ) :
+    raw r k = raw r (k+1) * ((((k:ℚ)+1)/(r+k+1))^2) := by
+  have hd : (r:ℚ)+k+1 ≠ 0 := by positivity
+  have h : bin r k = bin r (k+1)*((k:ℚ)+1)/(r+k+1) := by
+    rw [eq_div_iff hd]; linear_combination -col_step r k
+  change (bin r k)^2 = (bin r (k+1))^2 * _
+  rw [h]; ring
+
+theorem conv_next (r b s c : ℕ) (hc : 1 ≤ c) :
+    (conv r b s c (b+c-1) : ℚ) = raw r b * raw s c *
+      (((b:ℚ)/(r+b))^2 + ((c:ℚ)/(s+c))^2) := by
+  obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show c ≠ 0 by omega)
+  rw [conv_Icc]
+  cases b with
+  | zero =>
+    simp only [Nat.succ_sub_one, Nat.sub_eq_zero_of_le (Nat.le_succ k),
+      Nat.zero_min, Icc_self, sum_singleton, Nat.sub_zero, Nat.cast_zero, add_zero, zero_div,
+      zero_pow (by decide : 2 ≠ 0), zero_add]
+    rw [raw_prev s k]
+    push_cast
+    ring
+  | succ b =>
+    rw [show b.succ+k.succ-1-k.succ=b by omega, min_eq_left (by omega),
+      sum_Icc_succ_top (show b ≤ b+1 by omega), Icc_self, sum_singleton,
+      show b.succ+k.succ-1-b=k+1 by omega, show b.succ+k.succ-1-(b+1)=k by omega]
+    rw [raw_prev r b, raw_prev s k]
+    push_cast
+    ring
+
+/-- The second coefficient from the top, divided by the fourth power of the central row entry. -/
+def value (n b : ℚ) : ℚ :=
+  let s := n+b
+  (n*b/(s*(s-1)))^2 * (((s+1)*(s+2))/((n+1)*(b+1)))^2 *
+    (((b-1)/(s-2))^2+((b+1)/(s+2))^2) - 2*(b/s)^2
+
+theorem normalized (n b : ℕ) (hn : 1 ≤ n) (hb : 1 ≤ b) :
+    ((D n b).coeff (2*b-1) : ℚ) = raw n b^2 * value n b := by
+  have hnp : (1:ℚ) ≤ n := by exact_mod_cast hn
+  have hbp : (1:ℚ) ≤ b := by exact_mod_cast hb
+  have hl : (n:ℚ)+b ≠ 0 := by positivity
+  have hl' : (n:ℚ)+b-1 ≠ 0 := by linarith
+  have he₁ : bin (n-1) (b-1) = bin n b * ((n:ℚ)*b / ((n+b)*(n+b-1))) := by
+    rw [← mul_div_assoc, eq_div_iff (mul_ne_zero hl hl')]
+    linear_combination bin_back n b hn hb
+  have he₂ : bin (n+1) (b+1) = bin n b * (((n:ℚ)+b+1)*(n+b+2)/((n+1)*(b+1))) := by
+    rw [← mul_div_assoc, eq_div_iff (by positivity)]
+    linear_combination bin_step n b
+  rw [coeff_D, Int.cast_sub, show 2*b-1=(b-1)+(b+1)-1 by omega, conv_next _ _ _ _ (by omega),
+    show b-1+(b+1)-1=b+b-1 by omega, conv_next _ _ _ _ hb]
+  change bin (n-1) (b-1)^2 * bin (n+1) (b+1)^2 * _ - bin n b ^2 * bin n b ^2 * _ =
+    (bin n b ^2)^2 * _
+  rw [he₁,he₂, Nat.cast_sub hn, Nat.cast_sub hb]
+  push_cast
+  unfold value
+  dsimp only
+  rw [show (n:ℚ)-1+(b-1)=n+b-2 by ring, show (n:ℚ)+1+(b+1)=n+b+2 by ring]
+  ring
+
+theorem nonnegative_iff (n b : ℕ) (hn : 1 ≤ n) (hb : 1 ≤ b) :
+    0 ≤ (D n b).coeff (2*b-1) ↔ 0 ≤ value n b := by
+  have hpos : 0 < raw n b ^ 2 := by
+    change 0 < (bin n b ^2)^2
+    exact pow_pos (pow_pos (bin_pos _ _) _) _
+  rw [← mul_nonneg_iff_of_pos_left hpos, ← normalized n b hn hb]
+  exact_mod_cast Iff.rfl
+
+end Penultimate
+
+private def inwardNumerator (x : ℚ) : ℚ :=
+  8*x^9+68*x^8+266*x^7+637*x^6+1036*x^5+1191*x^4+952*x^3+486*x^2+120*x+4
+
+private def inwardDenominator (x : ℚ) : ℚ :=
+  (2*x+1)*(2*x+3)*(x^2+2*x+2)*(x^2+3*x+3)*(2*x^2+5*x+1)
+
+private theorem failure_value (x : ℚ) (hx : 0 ≤ x) :
+    Penultimate.value ((x+1)^2+(x+1)) ((x+1)^2) =
+      -(2*(x+1)^2*inwardNumerator x)/(inwardDenominator x)^2 := by
+  have ha : 0 < inwardDenominator x := by unfold inwardDenominator; positivity
+  unfold Penultimate.value
+  dsimp only
+  rw [show (x+1)^2+(x+1)+(x+1)^2-1 = 2*x^2+5*x+2 by ring,
+    show (x+1)^2+(x+1)+(x+1)^2-2 = 2*x^2+5*x+1 by ring]
+  field_simp
+  unfold inwardNumerator inwardDenominator
+  ring
+
+/-- At the inward offsets n=b+c, b=c², the leading coefficient passes the
+test but the immediately preceding coefficient is strictly negative. -/
+theorem inward_top_test_fails (c : ℕ) (hc : 1 ≤ c) :
+    0 ≤ (D (c^2+c) (c^2)).coeff (2*c^2) ∧
+      (D (c^2+c) (c^2)).coeff (2*c^2-1) < 0 := by
+  have hb : 1 ≤ c^2 := Nat.one_le_pow _ _ hc
+  have hn : 1 ≤ c^2+c := by omega
+  constructor
+  · apply (top_stable _ _ hn hb).mpr
+    unfold stable
+    push_cast
+    nlinarith
+  · rw [← not_le, Penultimate.nonnegative_iff _ _ hn hb]
+    obtain ⟨x,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show c ≠ 0 by omega)
+    push_cast
+    rw [failure_value x (by positivity), not_le]
+    have ht : 0 < inwardNumerator x := by unfold inwardNumerator; positivity
+    have hb : 0 < inwardDenominator x := by unfold inwardDenominator; positivity
+    exact div_neg_of_neg_of_pos (neg_lt_zero.mpr (by positivity)) (sq_pos_of_pos hb)
+
+namespace Penultimate
+
+/-- Homogenization in b of the sextic controlling the second coefficient. -/
+private def sextic (b c t : ℚ) : ℚ :=
+  16*b^6 + (-16*c^2+32*c+8)*b^5*t +
+  (-40*c^3+16*c^2+4*c-36)*b^4*t^2 +
+  (-36*c^4+16*c^2-60*c-16)*b^3*t^3 +
+  (-14*c^5-c^4+36*c^3-25*c^2-8*c+24)*b^2*t^4 +
+  (-2*c^6+26*c^4+4*c^3+28*c+8)*b*t^5 +
+  (6*c^5+3*c^4+11*c^2+4*c-4)*t^6
+
+set_option maxHeartbeats 1800000 in
+private theorem value_sextic (b c : ℚ) (hb : 1 ≤ b) (hc : 1 ≤ c) :
+    ∃ t : ℚ, 0 < t ∧ t*value (b+c) b = 2*b^2*sextic b c 1 := by
+  let den := (b+1)*(2*b+c)*(b+c+1)*(2*b+c-2)*(2*b+c-1)
+  have hs : 0 < 2*b+c-2 := by linarith
+  have hs' : 0 < 2*b+c-1 := by linarith
+  have hd : 0 < den := by dsimp [den]; positivity
+  have he : den^2*value (b+c) b = 2*b^2*sextic b c 1 := by
+    unfold value
+    dsimp only [den]
+    rw [show b+c+b=2*b+c by ring]
+    generalize hr₂ : 2*b+c-2 = r₂
+    generalize hr₁ : 2*b+c-1 = r₁
+    have hr₂' : r₂ ≠ 0 := by linarith
+    have hr₁' : r₁ ≠ 0 := by linarith
+    field_simp [hr₂',hr₁']
+    subst r₂
+    subst r₁
+    unfold sextic
+    ring
+  exact ⟨den^2, sq_pos_of_pos hd, he⟩
+
+private theorem positive_side (c b : ℚ) (hc : 2 ≤ c) (hb : c^2+c/2 ≤ b) :
+    0 < sextic b c 1 := by
+  let x := c-2
+  let y := b-c^2-c/2
+  have hx : 0 ≤ x := sub_nonneg.mpr hc
+  have hy : 0 ≤ y := by dsimp [y]; linarith
+  have he : sextic b c 1 = sextic ((x+2)^2+(x+2)/2+y) (x+2) 1 := by
+    congr 1 <;> dsimp [x,y] <;> ring
+  rw [he]
+  unfold sextic
+  ring_nf
+  positivity
+
+private theorem positive_at_one (b : ℚ) (hb : 2 ≤ b) : 0 < sextic b 1 1 := by
+  let y := b-2
+  have hy : 0 ≤ y := sub_nonneg.mpr hb
+  rw [show b=y+2 by dsimp [y]; ring]
+  unfold sextic
+  ring_nf
+  positivity
+
+private theorem negative_certificate (x y z : ℚ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
+    0 ≤ -sextic (z+((x+1)^2+x/2)*y) (x+1) (y+z) - 16*(y+z)^6 := by
+  unfold sextic
+  ring_nf
+  positivity
+
+private theorem negative_side (c b : ℚ) (hc : 2 ≤ c) (hb : 1 ≤ b) (hbt : b ≤ c^2+(c-1)/2) :
+    sextic b c 1 < 0 := by
+  let t := c^2+(c-1)/2
+  let x := c-1
+  let y := b-1
+  let z := t-b
+  have hx : 0 ≤ x := by dsimp [x]; linarith
+  have hy := sub_nonneg.mpr hb
+  have hz := sub_nonneg.mpr hbt
+  have he := negative_certificate x y z hx hy hz
+  rw [show x+1=c by dsimp [x]; ring, show c^2+x/2=t by rfl,
+    show z+t*y=b*(y+z) by dsimp [y,z]; ring] at he
+  have hhom : sextic (b*(y+z)) c (y+z) = (y+z)^6*sextic b c 1 := by unfold sextic; ring
+  rw [hhom] at he
+  have hp : 0 < y+z := by dsimp [y,z,t]; nlinarith [sq_nonneg (c-1)]
+  have hp' := pow_pos hp 6
+  apply neg_of_mul_neg_right (a := (y+z)^6) _ hp'.le
+  linarith only [he,hp']
+
+theorem inward_sign (b c : ℕ) (hb : 1 ≤ b) (hc : 1 ≤ c) :
+    if c^2+(c+1)/2 ≤ b then 0 < (D (b+c) b).coeff (2*b-1) else (D (b+c) b).coeff (2*b-1) < 0 := by
+  have hbn : 1 ≤ b+c := by omega
+  have hbp : (1:ℚ) ≤ b := by exact_mod_cast hb
+  have hcp : (1:ℚ) ≤ c := by exact_mod_cast hc
+  have he := normalized (b+c) b hbn hb
+  push_cast at he
+  have hraw : 0 < raw (b+c) b^2 := by
+    change 0 < (bin (b+c) b^2)^2
+    exact pow_pos (pow_pos (bin_pos _ _) _) _
+  obtain ⟨t,ht,htv⟩ := value_sextic b c hbp hcp
+  by_cases h : c^2+(c+1)/2 ≤ b
+  · rw [if_pos h]
+    have hnum : 0 < sextic b c 1 := by
+      by_cases hc' : c = 1
+      · subst c
+        exact positive_at_one b (by exact_mod_cast (show 2 ≤ b by norm_num at h; omega))
+      · have ht : 2*c^2+c ≤ 2*b := by omega
+        have ht' : 2*(c:ℚ)^2+c ≤ 2*b := by exact_mod_cast ht
+        exact positive_side c b (by exact_mod_cast (show 2 ≤ c by omega)) (by linarith)
+    have hval : 0 < value ((b:ℚ)+c) b := by
+      apply pos_of_mul_pos_right _ ht.le
+      rw [htv]
+      positivity
+    have hpos : (0:ℚ) < ((D (b+c) b).coeff (2*b-1):ℚ) := by
+      rw [he]
+      exact mul_pos hraw hval
+    exact_mod_cast hpos
+  · rw [if_neg h]
+    have hnum : sextic b c 1 < 0 := by
+      by_cases hc' : c = 1
+      · subst c
+        have hb' : b=1 := by norm_num at h; omega
+        subst b
+        norm_num [sextic]
+      · have ht : 2*b+1 ≤ 2*c^2+c := by omega
+        have ht' : 2*(b:ℚ)+1 ≤ 2*(c:ℚ)^2+c := by exact_mod_cast ht
+        exact negative_side c b (by exact_mod_cast (show 2 ≤ c by omega)) hbp (by linarith)
+    have hval : value ((b:ℚ)+c) b < 0 := by
+      apply neg_of_mul_neg_right _ ht.le
+      rw [htv]
+      exact mul_neg_of_pos_of_neg (by positivity) hnum
+    have hneg : ((D (b+c) b).coeff (2*b-1):ℚ) < 0 := by
+      rw [he]
+      exact mul_neg_of_pos_of_neg hraw hval
+    exact_mod_cast hneg
+
+theorem inward_nonnegative_iff (b c : ℕ) (hb : 1 ≤ b) (hc : 1 ≤ c) :
+    0 ≤ (D (b+c) b).coeff (2*b-1) ↔ c^2+(c+1)/2 ≤ b := by
+  have he := inward_sign b c hb hc
+  split_ifs at he with h <;> omega
+
+theorem inward_strict_iff (b c : ℕ) (hb : 1 ≤ b) (hc : 1 ≤ c) :
+    0 < (D (b+c) b).coeff (2*b-1) ↔ c^2+(c+1)/2 ≤ b := by
+  have he := inward_sign b c hb hc
+  split_ifs at he with h <;> omega
+
+end Penultimate
+
+#print axioms Penultimate.nonnegative_iff
+#print axioms inward_top_test_fails
+#print axioms Penultimate.inward_strict_iff
+#print axioms Penultimate.inward_nonnegative_iff
+
+end SunSquare.Shift
+
+end
+
+/-! ## Extension of the quartic argument below half the row -/
+
+section
+
+open Finset SunSquare.WZ
+
+namespace SunSquare.Shift
+
+/-- For row at least two the local quartic is nonnegative at every positive
+midpoint up to the row, including the interval below half the row. -/
+theorem localQ_nonneg_inward (n h x : ℚ) (hn : 2 ≤ n) (hh : 0 < h) (hhn : h ≤ n) :
+    0 ≤ localQ n h x := by
+  by_cases htwo : n ≤ 2*h
+  · exact localQ_nonneg _ _ _ (by linarith) htwo hhn
+  have ha : 0 < quarticA n h := by unfold quarticA; positivity
+  by_cases hthree : 3*h ≤ n
+  · let u := n-3*h
+    have hu : 0 ≤ u := sub_nonneg.mpr hthree
+    have hb : quarticB n h = 96*h^4+98*h^3+4*u^4+u^3*(48*h+4)+
+        u^2*(196*h^2+38*h)+u*(296*h^3+112*h^2) := by
+      unfold quarticB
+      dsimp [u]
+      ring
+    have hc : 0 ≤ quarticC n h := by unfold quarticC; positivity
+    apply nonneg_of_mul_nonneg_right _ hh
+    rw [localQ_expand n h x hh, hb]
+    positivity
+  · let u := 3*h-n
+    let v := n-h
+    let t := 16*h^4+32*h^3*n+8*h^3+18*h^2*n^2+8*h^2*n-h*n^2-2*n^4-2*n^3
+    have hu : 0 ≤ u := by dsimp [u]; linarith
+    have hv : 0 ≤ v := sub_nonneg.mpr hhn
+    have hv' : 0 ≤ 112*v-62 := by dsimp [v]; linarith
+    have ht : 16*t = 64*u^4+u^3*(376*v+26)+u^2*(768*v^2+78*v)+
+        u*(600*v^3+22*v^2)+v^3*(112*v-62) := by dsimp [t,u,v]; ring
+    have ht' : 0 ≤ t := by
+      have hp : 0 ≤ 16*t := by rw [ht]; positivity
+      linarith
+    have hd : 0 ≤ 2*n^2+2*n-2*h^2+h := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr hhn) (show 0 ≤ n+h by positivity)]
+    have he : (4*quarticA n h)*(h*localQ n h x) =
+        (2*quarticA n h*x^2+quarticB n h)^2 + 4*n^2*(2*n^2+2*n-2*h^2+h)*t := by
+      rw [localQ_expand _ _ _ hh]
+      unfold quarticA quarticB quarticC
+      dsimp [t]
+      ring
+    have hp : 0 ≤ (4*quarticA n h)*(h*localQ n h x) := by rw [he]; positivity
+    exact nonneg_of_mul_nonneg_right (nonneg_of_mul_nonneg_right hp (by positivity)) hh
+
+theorem inward_cleared_eq (n b a : ℕ) (hn : 2 ≤ n) (hb : 1 ≤ b) :
+    30*(((n:ℚ)+a-1)*(b+1))^2 *
+      (((b:ℚ)-a+1)*upperMean n b a +
+        2*(((a:ℚ)+b)/2)*boundary n b (a+b) a b (fun _ _ => fluxScale n (((a:ℚ)+b)/2))) =
+    ((b:ℚ)-a+1)*cleared n b a := by
+  have hn' : (2:ℚ) ≤ n := by exact_mod_cast hn
+  have hb' : (0:ℚ) < b := by exact_mod_cast (show 0 < b by omega)
+  have ha' : (0:ℚ) ≤ a := by positivity
+  have hden : (0:ℚ) < ((n:ℚ)+a-1)*(b+1) := mul_pos (by linarith) (by positivity)
+  have he : (((n:ℚ)+a-1)*(b+1))^2*edge n b a =
+      (n:ℚ)^2*((b:ℚ)-a+1)*edgeQuot n b a*(incoming n b a+outgoing n b a) := by
+    have hh := edge_factor n b a
+    rw [mul_assoc ((n:ℚ)^2) (_ - _ + 1) (edgeQuot _ _ _), ← hh]
+    unfold edge incoming outgoing
+    rw [div_pow, mul_left_comm, mul_sub, mul_div_cancel₀ _ (pow_ne_zero 2 (ne_of_gt hden))]
+    ring
+  have hf : (((a:ℚ)+b)/2)*fluxScale n (((a:ℚ)+b)/2) =
+      2*((n:ℚ)+1)*(((a:ℚ)+b)/2+n) := by
+    unfold fluxScale
+    rw [mul_add, mul_div_cancel₀ _ (by positivity : ((a:ℚ)+b)/2 ≠ 0)]
+    ring
+  rw [boundary, if_pos (by omega : b ≤ a+b)]
+  unfold cleared
+  linear_combination 30*((a:ℚ)+b)*he -
+    60*(((n:ℚ)+a-1)*(b+1))^2*((b:ℚ)-a+1)*a^2*((n:ℚ)+b)^2*hf
+
+#print axioms localQ_nonneg_inward
+#print axioms inward_cleared_eq
+end SunSquare.Shift
+
+end
+
+/-! ## Lower bound on the central weights -/
+
+section
+
+open SunSquare.WZ
+namespace SunSquare.Shift
+
+private theorem inward_step (n i j : ℕ) (hn : 2 ≤ n) (hij : i ≤ j)
+    (hi : i+1 ≤ n) (hj : j ≤ n) :
+    W n i (j+1) * (1 + ((n:ℚ)-1)/(n:ℚ)^2*((j:ℚ)-i)) ≤ W n (i+1) j := by
+  let A : ℚ := ((i:ℚ)+1)*(n+j)
+  let B : ℚ := ((j:ℚ)+1)*(n+i)
+  let K : ℚ := ((n:ℚ)-1)*((j:ℚ)-i)
+  have hn' : (2:ℚ) ≤ n := by exact_mod_cast hn
+  have h₁ : (i:ℚ)+1 ≤ n := by exact_mod_cast hi
+  have h₂ : (j:ℚ) ≤ n := by exact_mod_cast hj
+  have h₃ : (i:ℚ) ≤ j := by exact_mod_cast hij
+  have hK : 0 ≤ K := mul_nonneg (by linarith) (by linarith)
+  have hN : (0:ℚ)<n := by linarith
+  have hA : 0<A := by dsimp [A]; positivity
+  have hB : B=A+K := by dsimp [A,B,K]; ring
+  have hAupper : A ≤ 2*(n:ℚ)^2 := by
+    calc
+      A ≤ (n:ℚ)*(2*n) := mul_le_mul h₁ (by linarith) (by positivity) (by positivity)
+      _ = _ := by ring
+  have hratio : A^2 * W n (i+1) j = B^2 * W n i (j+1) := by
+    unfold A B W
+    calc
+      _ = (((i:ℚ)+1)^2*u n (i+1))*(((n:ℚ)+j)^2*u n j) := by ring
+      _ = _ := by rw [u_step n i (by omega), ←u_step n j (by omega)]; ring
+  have hnum : (n:ℚ)^2 * (B^2-A^2) - A^2*K =
+      K*(A*(2*(n:ℚ)^2-A)+(n:ℚ)^2*K) := by rw [hB]; ring
+  have hnum' : A^2 * ((n:ℚ)^2+K) ≤ (n:ℚ)^2*B^2 := by
+    have hpos : 0 ≤ K*(A*(2*(n:ℚ)^2-A)+(n:ℚ)^2*K) :=
+      mul_nonneg hK (add_nonneg (mul_nonneg hA.le (sub_nonneg.mpr hAupper))
+        (mul_nonneg (sq_nonneg _) hK))
+    linarith only [hpos,hnum]
+  have hp : 1+((n:ℚ)-1)/(n:ℚ)^2*((j:ℚ)-i) = ((n:ℚ)^2+K)/(n:ℚ)^2 := by
+    dsimp [K]; field_simp
+  rw [hp,mul_div_assoc',div_le_iff₀ (by positivity)]
+  apply le_of_mul_le_mul_left (a := A^2) _ (by positivity)
+  calc
+    _ = (A^2*((n:ℚ)^2+K))*W n i (j+1) := by ring
+    _ ≤ ((n:ℚ)^2*B^2)*W n i (j+1) :=
+      mul_le_mul_of_nonneg_right hnum' (by unfold W u raw; positivity)
+    _ = _ := by linear_combination -((n:ℚ)^2)*hratio
+
+private theorem inward_spread (n a k j : ℕ) (hn : 2≤n) (hij : a+k ≤ j) (hjn : j+k ≤ n) :
+    W n a (j+k) * (1 + ((n:ℚ)-1)/(n:ℚ)^2 * k * ((j:ℚ)-a)) ≤ W n (a+k) j := by
+  induction k generalizing j with
+  | zero => simp
+  | succ k ih =>
+    have hh := ih (j+1) (by omega) (by omega)
+    rw [show j+1+k=j+(k+1) by omega] at hh
+    push_cast at hh
+    have hstep := inward_step n (a+k) j hn (by omega) (by omega) (by omega)
+    have hmin := W_min n a (j+(k+1)) (a+k) (j+1) (by omega) (by omega) (by omega) (by omega)
+    have hc : 0 ≤ ((n:ℚ)-1)/(n:ℚ)^2 := by
+      have hn' : (2:ℚ) ≤ n := by exact_mod_cast hn
+      exact div_nonneg (by linarith) (sq_nonneg _)
+    have hj' : (a:ℚ)+k ≤ j := by exact_mod_cast (show a+k≤j by omega)
+    have kg := mul_le_mul_of_nonneg_right hmin (mul_nonneg hc (sub_nonneg.mpr hj'))
+    push_cast at hstep ⊢
+    rw [show a+(k+1)=(a+k)+1 by omega]
+    linear_combination hh + kg + hstep
+
+/-- Inward displacement grows the symmetric product by at least the stated
+    quadratic factor, with the stronger constant (n-1)/n². -/
+theorem W_min_quadratic (n a b i j : ℕ) (hn : 2≤n) (hb : b≤n)
+    (hai : a≤ i) (haj : a≤j) (hd : i+j=a+b) :
+    W n a b * (1 + ((n:ℚ)-1)/(n:ℚ)^2 * ((i:ℚ)-a)*((j:ℚ)-a)) ≤ W n i j := by
+  rcases le_total i j with h | h
+  · have hh := inward_spread n a (i-a) j hn (by omega) (by omega)
+    rwa [show j+(i-a)=b by omega,show a+(i-a)=i by omega,Nat.cast_sub hai] at hh
+  · have hh := inward_spread n a (j-a) i hn (by omega) (by omega)
+    rw [show i+(j-a)=b by omega,show a+(j-a)=j by omega,Nat.cast_sub haj,
+      show W n j i = W n i j by unfold W; rw [mul_comm]] at hh
+    linear_combination hh
+
+/-- Convenient weakened form under the same hypotheses. -/
+theorem W_min_plus_two (n a b i j : ℕ) (hn : 2≤n) (hb : b≤n)
+    (hai : a≤ i) (haj : a≤j) (hd : i+j=a+b) :
+    W n a b * (1 + (((i:ℚ)-a)*((j:ℚ)-a))/((n:ℚ)+2)) ≤ W n i j := by
+  apply le_trans _ (W_min_quadratic n a b i j hn hb hai haj hd)
+  have hw : 0 ≤ W n a b := by unfold W u raw; positivity
+  apply mul_le_mul_of_nonneg_left _ hw
+  apply add_le_add_left
+  have hn' : (2:ℚ) ≤ n := by exact_mod_cast hn
+  have hi' : (a:ℚ) ≤ i := by exact_mod_cast hai
+  have hj' : (a:ℚ) ≤ j := by exact_mod_cast haj
+  have hpos : (0:ℚ) < n := by linarith
+  field_simp
+  nlinarith only [mul_nonneg (mul_nonneg (sub_nonneg.mpr hi') (sub_nonneg.mpr hj'))
+    (show 0 ≤ (n:ℚ)-2 by linarith)]
+
+#print axioms W_min_quadratic
+#print axioms W_min_plus_two
+end SunSquare.Shift
+
+end
+
+section
+
+/-! ## Polynomial certificate for the sufficient bound -/
+
+namespace SunSquare.Shift
+
+section
+
+set_option maxRecDepth 8192
+set_option maxHeartbeats 4000000
+
+private def inwardGap (a r c : ℚ) : ℚ :=
+  (32 + 28*c^2 + 110*c^3 + 53*c^6 + 27*c^7)*r + (614*c^2 + 324*c^5 + 289*c^6 + 27*c^7)*r^2 + (1327*c + 733*c^4 + 1331*c^5 + 237*c^6)*r^3 + (1295 + 381*c + 483*c^3 + 3367*c^4 + 937*c^5)*r^4 + (1362 + 5097*c^3 + 2112*c^4)*r^5 + (4648*c^2 + 2924*c^3)*r^6 + (2364*c + 2489*c^2)*r^7 + (470 + 1205*c)*r^8 + 233*r^9 +
+  ((105*c^2 + 53*c^3 + 105*c^6 + 53*c^7) + (533*c + 1164*c^2 + 1331*c^5 + 1077*c^6 + 105*c^7)*r + (373 + 4417*c + 5357*c^4 + 7404*c^5 + 1339*c^6)*r^2 + (6735 + 9534*c^3 + 25712*c^4 + 6913*c^5)*r^3 + (6179*c^2 + 51932*c^3 + 19592*c^4)*r^4 + (64154*c^2 + 33872*c^3)*r^5 + (48283*c + 36916*c^2)*r^6 + (20852 + 24987*c)*r^7 + 36382*r^8)*a +
+  ((1 + 841*c + 473*c^2 + 1366*c^5 + 998*c^6 + 105*c^7) + (3043 + 5040*c + 10772*c^4 + 13005*c^5 + 2363*c^6)*r + (13531 + 28921*c^3 + 65880*c^4 + 17422*c^5)*r^2 + (25560*c^2 + 174875*c^3 + 64179*c^4)*r^3 + (268712*c^2 + 137472*c^3)*r^4 + (243276*c + 181426*c^2)*r^5 + (123405 + 148173*c)*r^6 + 336330*r^7)*a^2 +
+  ((2524 + 1680*c + 5888*c^4 + 6931*c^5 + 1260*c^6) + (11200 + 27300*c^3 + 67596*c^4 + 17850*c^5)*r + (11914*c^2 + 259379*c^3 + 95892*c^4)*r^2 + (509454*c^2 + 267945*c^3)*r^3 + (544358*c + 435288*c^2)*r^4 + (299672 + 423718*c)*r^5 + 1287391*r^6)*a^3 +
+  ((2940 + 7300*c^3 + 24055*c^4 + 6405*c^5) + (176135*c^3 + 67043*c^4)*r + (486549*c^2 + 273770*c^3)*r^2 + (624777*c + 577836*c^2)*r^3 + (342148 + 686076*c)*r^4 + 2743559*r^5)*a^4 +
+  ((44781*c^3 + 17850*c^4) + (226562*c^2 + 141750*c^3)*r + (366015*c + 434447*c^2)*r^2 + (136403 + 663336*c)*r^3 + 3586156*r^4)*a^5 +
+  ((40250*c^2 + 29400*c^3) + (91830*c + 173460*c^2)*r + 379068*c*r^2 + 2954510*r^3)*a^6 +
+  ((3590*c + 28560*c^2) + 117600*c*r + 1501887*r^2)*a^7 +
+  (15120*c + 431550*r)*a^8 +
+  53760*a^9
+
+private def inwardSquare (a r : ℚ) : ℚ :=
+  3787*r^8*a +
+  37679*r^7*a^2 +
+  149012*r^6*a^3 +
+  325374*r^5*a^4 +
+  434698*r^4*a^5 +
+  365919*r^3*a^6 +
+  190221*r^2*a^7 +
+  56000*r*a^8 +
+  7168*a^9
+
+private def inwardLinear (a r : ℚ) : ℚ :=
+  10*r + 89*r^2 + 490*r^5 + 1063*r^6 +
+  (95*r + 4458*r^4 + 2669*r^5 + 4413*r^8)*a +
+  (3140*r^2 + 14488*r^3 + 29917*r^7)*a^2 +
+  (7 + 6543*r + 20570*r^2 + 65004*r^6)*a^3 +
+  (3374 + 12586*r + 19414*r^5)*a^4 +
+  2520*a^5
+
+private def inwardBase (a r : ℚ) : ℚ :=
+  13*r^2 + 60*r^3 + 28*r^6 + 282*r^7 + 77*r^8 +
+  (15*r + 126*r^2 + 1025*r^5 + 1443*r^6 + 549*r^9 + 85*r^10)*a +
+  (64*r + 1114*r^3 + 5646*r^4 + 4778*r^8 + 1802*r^9)*a^2 +
+  (1 + 4482*r^2 + 12309*r^3 + 10662*r^7 + 6339*r^8)*a^3 +
+  (20 + 4835*r + 12528*r^2 + 6959*r^7)*a^4 +
+  (1730 + 5740*r + 5577*r^6)*a^5 +
+  (874 + 2605*r^5)*a^6 +
+  538*r^4*a^7
+
+private def inwardRest (a r c : ℚ) : ℚ :=
+  (64*c + 9664*c^3 + 64*c^4 + 32*c^5 + 14336*c^6 + 8960*c^7 + 64*c^8 + 96*c^9)*r + (102 + 48*c + 27556*c^2 + 3506*c^3 + 48*c^4 + 61552*c^5 + 80363*c^6 + 5*c^7 + 32*c^8 + 96*c^9)*r^2 + (26 + 24464*c + 44234*c^2 + 48*c^3 + 72032*c^4 + 287068*c^5 + 15*c^6 + 101*c^7 + 96*c^8)*r^3 + (6540 + 66465*c + 32*c^3 + 519339*c^4 + 125*c^5 + 99*c^6 + 96*c^7)*r^4 + (28841 + 3*c + 494221*c^3 + 108689*c^4 + 87*c^5 + 80*c^6)*r^5 + (68 + 96*c + 221648*c^2 + 247351*c^3 + 16*c^4 + 80*c^5 + 784*c^6)*r^6 + (45 + 21600*c + 198360*c^2 + 36*c^3 + 5088*c^5)*r^7 + (118 + 71588*c + 71*c^2 + 96*c^3 + 13528*c^4 + 48*c^5)*r^8 + (9245 + 10507*c + 96*c^2 + 18832*c^3 + 264*c^4)*r^9 + (4871 + 5232*c + 14448*c^2 + 576*c^3)*r^10 + (2512 + 5776*c + 624*c^2)*r^11 + (936 + 336*c)*r^12 + 72*r^13 +
+  ((64*c^5 + 26880*c^6 + 13440*c^7 + 64*c^9) + (54 + 96*c + 36667*c^2 + 29*c^3 + 271840*c^5 + 243554*c^6 + 48*c^7 + 96*c^8)*r + (92 + 59563*c + 110*c^2 + 785328*c^4 + 1332041*c^5 + 10*c^6 + 60*c^7 + 32*c^8)*r^2 + (19281 + 72816*c + 875136*c^3 + 3414166*c^4 + 1*c^5 + 120*c^6 + 64*c^7)*r^3 + (62466 + 115*c + 175888*c^2 + 4636527*c^3 + 121*c^4 + 86*c^5 + 96*c^6)*r^4 + (10 + 80*c + 3355949*c^2 + 490091*c^3 + 120*c^4 + 96*c^5 + 1568*c^6)*r^5 + (47 + 1159984*c + 1086030*c^2 + 4*c^3 + 80*c^4 + 17024*c^5)*r^6 + (124979 + 610233*c + 51*c^2 + 63424*c^4 + 96*c^5)*r^7 + (109673 + 68*c^2 + 113456*c^3 + 912*c^4)*r^8 + (108 + 36*c + 106192*c^2 + 2832*c^3)*r^9 + (50000*c + 3984*c^2)*r^10 + (9211 + 2640*c)*r^11)*a +
+  ((23*c^2 + 75*c^3 + 64*c^4 + 295680*c^5 + 188055*c^6 + 75*c^7 + 64*c^8) + (113 + 37026*c + 27*c^2 + 64*c^3 + 1982368*c^4 + 2230647*c^5 + 37*c^6 + 110*c^7 + 64*c^8)*r + (17130 + 15*c + 64*c^2 + 4703664*c^3 + 9309055*c^4 + 87*c^5 + 42*c^6 + 96*c^7)*r^2 + (2 + 112*c + 5055104*c^2 + 18922265*c^3 + 120*c^4 + 49*c^5 + 48*c^6)*r^3 + (4 + 2281904*c + 20414957*c^2 + 2852505*c^3 + 61*c^4 + 32*c^5 + 784*c^6)*r^4 + (219284 + 11237968*c + 8158326*c^2 + 112*c^3 + 104*c^4 + 18880*c^5)*r^5 + (2458205 + 6112937*c + 122*c^2 + 48*c^3 + 110552*c^4 + 48*c^5)*r^6 + (1552543 + 104*c + 116*c^2 + 269872*c^3 + 1032*c^4)*r^7 + (30 + 20*c + 319224*c^2 + 5136*c^3)*r^8 + (50 + 180848*c + 10008*c^2)*r^9 + 8496*c*r^10)*a^2 +
+  ((127 + 55*c + 39*c^2 + 1424640*c^4 + 1315754*c^5 + 26*c^6 + 23*c^7) + (1913 + 64*c + 7485024*c^3 + 11582572*c^4 + 25*c^6)*r + (82 + 32*c + 14275664*c^2 + 37521795*c^3 + 76*c^4 + 24*c^5 + 96*c^6)*r^2 + (82 + 11701344*c + 58134334*c^2 + 17128242*c^3 + 57*c^4 + 96*c^5)*r^3 + (3334429 + 43762384*c + 38188746*c^2 + 71*c^3 + 48*c^4 + 6944*c^5)*r^4 + (12858320 + 31914846*c + 6*c^2 + 16*c^3 + 85184*c^4)*r^5 + (9564475 + 77*c + 317968*c^3 + 384*c^4)*r^6 + (14 + 48*c + 504016*c^2 + 4080*c^3)*r^7 + (355024*c + 12384*c^2)*r^8 + 14352*c*r^9)*a^3 +
+  ((28 + 112*c + 3763200*c^3 + 5222272*c^4 + 109*c^5 + 20*c^6) + (51 + 64*c + 15207776*c^2 + 34682968*c^3 + 3235421*c^4 + 65*c^5 + 64*c^6)*r + (71 + 20369104*c + 82798678*c^2 + 36039382*c^3 + 25*c^4)*r^2 + (8892331 + 85644832*c + 86677901*c^2 + 45*c^3)*r^3 + (32623064 + 84515345*c + 36*c^2 + 64*c^3 + 24528*c^4)*r^4 + (29725708 + 62*c + 80*c^2 + 186176*c^3)*r^5 + (56*c + 442264*c^2 + 1200*c^3)*r^6 + (409408*c + 7560*c^2)*r^7 + 13440*c*r^8)*a^4 +
+  ((66 + 5644800*c^2 + 11954300*c^3 + 2395145*c^4 + 123*c^5) + (121 + 15669408*c + 57453056*c^2 + 31177388*c^3 + 3*c^4)*r + (10865268 + 89816096*c + 100412057*c^2 + 96*c^3 + 96*c^4)*r^2 + (46113152 + 123801688*c + 69*c^2 + 32*c^3)*r^3 + (52943593 + 19155484*c + 40*c^2 + 43456*c^3)*r^4 + (56*c + 205152*c^2)*r^5 + (277920*c + 1824*c^2)*r^6 + 6624*c*r^7)*a^5 +
+  ((102 + 4515840*c + 15509760*c^2 + 9658899*c^3 + 70*c^4) + (6443658 + 48371456*c + 57890084*c^2 + 50*c^3)*r + (37221696 + 102586635*c + 9399517*c^2 + 64*c^3)*r^2 + (56761325 + 36586012*c + 36*c^2)*r^3 + (4*c + 39424*c^2)*r^4 + 103040*c*r^5 + 1344*c*r^6)*a^6 +
+  ((1504406 + 10536960*c + 13238470*c^2 + 40*c^3) + (16099840 + 45235012*c + 11217500*c^2)*r + (36338112 + 30565860*c + 76*c^2)*r^2 + 12*c*r^3 + 16128*c*r^4)*a^7 +
+  ((2903040 + 8275450*c + 2982000*c^2) + (12842368 + 12689040*c)*r)*a^8 +
+  (1935360 + 2135280*c)*a^9
+
+
+def extraMean (A B C r : ℚ) : ℚ :=
+  A*(r*(r-2)*(r-1)*(r+2)*(3*r^2-20)/3360) +
+  B*(r*(r-2)*(r-1)*(r+2)/120) + C*(r*(r-1)/6)
+
+def liftBound (n b a : ℚ) : ℚ :=
+  let h := (a+b)/2
+  112*((n+2)*cleared n b a + 30*((n+a-1)*(b+1))^2 *
+    extraMean (quarticA n h) (quarticB n h) (quarticC n h) (b-a))
+
+private def sextic (L M N H a r : ℚ) : ℚ :=
+  L*r^6 + M*a*r^4 - N*a^2*r^2 + H*a^3
+
+private theorem sextic_nonneg (L M N H a r t : ℚ) (ha : 0 ≤ a) (hl : 0 ≤ L)
+    (hm : 0 < M) (ht : 0 ≤ t)
+    (hs : (N-3*t^2*L)^2 ≤ 4*M*(H-2*t^3*L)) :
+    0 ≤ sextic L M N H a r := by
+  have he : sextic L M N H a r =
+      L*(r^2-t*a)^2*(r^2+2*t*a) + a*packet M (N-3*t^2*L) (H-2*t^3*L) a r := by
+    unfold sextic packet
+    ring
+  rw [he]
+  exact add_nonneg (by positivity) (mul_nonneg ha (packet_nonneg _ _ _ _ _ hm hs))
+
+private def inwardPackets (a r : ℚ) : ℚ :=
+  a^7*sextic 384 1254 78848 376320 a r +
+  a^6*r*sextic 2208 12601 590912 2811970 a r +
+  a^5*r^2*sextic 5376 48106 1837261 8874115 a r +
+  a^4*r^3*sextic 7176 96552 3116575 15177267 a r +
+  a^3*r^4*sextic 5664 113286 3104538 14778598 a r +
+  a^2*r^5*sextic 2640 82371 1746500 7367799 a r +
+  a*r^6*sextic 672 37153 280548 499800 a r
+
+private theorem inwardPackets_nonneg (a r : ℚ) (ha : 0 ≤ a) (hr : 0 ≤ r) :
+    0 ≤ inwardPackets a r := by
+  unfold inwardPackets
+  repeat' apply add_nonneg
+  all_goals apply mul_nonneg (by positivity)
+  · apply sextic_nonneg _ _ _ _ _ _ (7) ha <;> norm_num
+  · apply sextic_nonneg _ _ _ _ _ _ (15/2) ha <;> norm_num
+  · apply sextic_nonneg _ _ _ _ _ _ (8) ha <;> norm_num
+  · apply sextic_nonneg _ _ _ _ _ _ (8) ha <;> norm_num
+  · apply sextic_nonneg _ _ _ _ _ _ (8) ha <;> norm_num
+  · apply sextic_nonneg _ _ _ _ _ _ (8) ha <;> norm_num
+  · apply sextic_nonneg _ _ _ _ _ _ (3) ha <;> norm_num
+
+
+set_option maxHeartbeats 80000000 in
+theorem inward_identity (a r c : ℚ) :
+    liftBound (a+r+c) (a+r) a =
+      (a+r-128*c^2)*inwardGap a r c + (r-30*c)^2*inwardSquare a r +
+      (a+r-128*c)*inwardLinear a r + (a+r-128)*inwardBase a r +
+      inwardRest a r c + inwardPackets a r := by
+  unfold liftBound extraMean cleared upperMean quarticMean quarticA quarticB quarticC edgeQuot incoming outgoing
+    inwardGap inwardSquare inwardLinear inwardBase inwardRest inwardPackets sextic
+  dsimp only
+  ring
+
+theorem inward_bound (a r c : ℚ) (ha : 0 ≤ a) (hr : 0 ≤ r) (hc : 1 ≤ c)
+    (h : 128*c^2 ≤ a+r) : 0 ≤ liftBound (a+r+c) (a+r) a := by
+  have hc' : 0 ≤ c := by linarith
+  have hgap := sub_nonneg.mpr h
+  have hlin : 0 ≤ a+r-128*c := by nlinarith
+  have hbase : 0 ≤ a+r-128 := by linarith
+  have hp := inwardPackets_nonneg a r ha hr
+  rw [inward_identity]
+  unfold inwardGap inwardSquare inwardLinear inwardBase inwardRest
+  positivity
+
+end
+
+#print axioms inward_identity
+#print axioms inward_bound
+end SunSquare.Shift
+
+end
+
+/-! ## A uniform sufficient bound for all coefficients -/
+
+section
+
+open Finset SunSquare.WZ
+
+namespace SunSquare.Shift
+
+private def centeredPrimitive (A B C r x : ℚ) : ℚ :=
+  -A*(x^7/7-x^5/4+7*x^3/48-31*x/1344) +
+  (A*r^2/4-B)*(x^5/5-x^3/6+7*x/240) +
+  (B*r^2/4-C)*(x^3/3-x/12) + C*r^2*x/4
+
+private theorem centered_step (A B C r x : ℚ) :
+    centeredPrimitive A B C r (x+1/2) - centeredPrimitive A B C r (x-1/2) =
+      (r^2/4-x^2)*(A*x^4+B*x^2+C) := by
+  unfold centeredPrimitive
+  ring
+
+theorem extra_sum (A B C : ℚ) (a b : ℕ) (hab : a ≤ b) :
+    (∑ i ∈ Icc a b, ((i:ℚ)-a)*((b:ℚ)-i)*
+      (A*((i:ℚ)-(a+(b:ℚ))/2)^4+B*((i:ℚ)-(a+(b:ℚ))/2)^2+C)) =
+        ((b:ℚ)-a+1)*extraMean A B C (b-a) := by
+  let r : ℚ := (b:ℚ)-a
+  let h : ℚ := ((a:ℚ)+b)/2
+  let f (i : ℕ) := centeredPrimitive A B C r ((i:ℚ)-h-1/2)
+  rw [← Ico_add_one_right_eq_Icc]
+  calc
+    _ = ∑ i ∈ Ico a (b+1), (f (i+1)-f i) := by
+      apply sum_congr rfl
+      intro i _
+      dsimp only [f]
+      push_cast
+      rw [show (i:ℚ)+1-h-1/2 = (i:ℚ)-h+1/2 by ring, centered_step]
+      rw [show r^2/4-((i:ℚ)-h)^2 = ((i:ℚ)-a)*((b:ℚ)-i) by unfold r h; ring]
+    _ = f (b+1)-f a := sum_Ico_sub f (by omega)
+    _ = _ := by
+      dsimp [f,h,r,centeredPrimitive,extraMean]
+      push_cast
+      ring
+
+theorem enhanced_bound (n b a : ℕ) (hn : 2 ≤ n) (hb : 1 ≤ b) (hab : a ≤ b)
+    (hval : 0 ≤ liftBound n b a) :
+    let h : ℚ := ((a:ℚ)+b)/2
+    let E := extraMean (quarticA n h) (quarticB n h) (quarticC n h) (b-a)
+    0 ≤ ((b:ℚ)-a+1)*(upperMean n b a + E/((n:ℚ)+2)) +
+      2*h*boundary n b (a+b) a b (fun _ _ => fluxScale n h) := by
+  have hn' : (2:ℚ) ≤ n := by exact_mod_cast hn
+  have hab' : (a:ℚ) ≤ b := by exact_mod_cast hab
+  have hden : (0:ℚ) < (n:ℚ)+a-1 := by linarith [Nat.cast_nonneg (α := ℚ) a]
+  let D₀ := 30*(((n:ℚ)+a-1)*(b+1))^2
+  have hd : 0 < D₀ := by unfold D₀; positivity
+  have H := inward_cleared_eq n b a hn hb
+  have hv := mul_nonneg (show (0:ℚ) ≤ b-a+1 by linarith) hval
+  apply nonneg_of_mul_nonneg_right _ (show 0 < 112*((n:ℚ)+2)*D₀ by positivity)
+  unfold liftBound at hv
+  dsimp only [D₀] at *
+  convert hv using 1
+  field_simp
+  linear_combination ((n:ℚ)+2)*H
+
+theorem enhanced_middle (n b a : ℕ) (hn : 2 ≤ n) (hb : 1 ≤ b) (hab : a ≤ b)
+    (hbn : b ≤ n) (hval : 0 ≤ liftBound n b a) :
+    0 ≤ (D n b).coeff (a+b) := by
+  let h : ℚ := ((a:ℚ)+b)/2
+  let H : ℕ → ℕ → ℚ := fun _ _ => fluxScale n h
+  let ω (i : ℕ) := 1+((i:ℚ)-a)*((b:ℚ)-i)/((n:ℚ)+2)
+  let E := extraMean (quarticA n h) (quarticB n h) (quarticC n h) ((b:ℚ)-a)
+  have hn' : 0 < (n:ℚ) := by exact_mod_cast (show 0 < n by omega)
+  have hb' : 0 < (b:ℚ) := by exact_mod_cast (show 0 < b by omega)
+  have hbn' : (b:ℚ) ≤ n := by exact_mod_cast hbn
+  have hab' : (a:ℚ) ≤ b := by exact_mod_cast hab
+  have hh : 0 < h := by dsimp [h]; positivity
+  have hsum : h * (∑ i ∈ Icc a b, ω i * localQ n h ((i:ℚ)-h)) =
+      ((b:ℚ)-a+1)*(upperMean n b a + E/((n:ℚ)+2)) := by
+    let f (i : ℕ) := quarticA n h*((i:ℚ)-h)^4 + quarticB n h*((i:ℚ)-h)^2 + quarticC n h
+    have term (i : ℕ) : h * (ω i * localQ n h ((i:ℚ)-h)) =
+        f i + (((i:ℚ)-a)*((b:ℚ)-i)*f i)/((n:ℚ)+2) := by
+      rw [mul_left_comm, localQ_expand _ _ _ hh]
+      dsimp [ω,f]
+      ring
+    rw [mul_sum]
+    simp_rw [term]
+    rw [sum_add_distrib, ← Finset.sum_div]
+    dsimp only [f,h,E,upperMean]
+    rw [quartic_sum _ _ _ a b hab,extra_sum _ _ _ a b hab]
+    ring
+  have hbare : 0 ≤ (∑ i ∈ Icc a b, ω i * localQ n h ((i:ℚ)-h)) +
+      2 * boundary n b (a+b) a b H := by
+    apply nonneg_of_mul_nonneg_right _ hh
+    rw [mul_add, hsum, ← mul_assoc, mul_comm h 2]
+    exact enhanced_bound n b a hn hb hab hval
+  have hloc (i : ℕ) (hi : i ≤ b) : Dsym n i (a+b-i) + G n i (a+b-i) H =
+      localQ n h ((i:ℚ)-h) := by
+    have he : (i:ℚ) + ((a+b-i:ℕ):ℚ) = (a:ℚ)+b := by
+      exact_mod_cast (show i+(a+b-i)=a+b by omega)
+    have hv := localQ_eq n i (a+b-i)
+    rw [he, show ((i:ℚ)-((a+b-i:ℕ):ℚ))/2 = (i:ℚ)-((a:ℚ)+b)/2 by linarith] at hv
+    exact hv
+  have hw : 0 ≤ W n a b := by unfold W u raw; positivity
+  have hwgt := mul_nonneg hw hbare
+  rw [mul_add, mul_sum, ← mul_assoc (W n a b), mul_comm (W n a b) 2] at hwgt
+  have he := certificate_identity n b (a+b) (by omega) hb (by omega) H (fun _ _ => rfl)
+  rw [Nat.add_sub_cancel, min_eq_left (by omega : b ≤ a+b)] at he
+  have hs : 0 ≤ 2*(n:ℚ)^4*(n+1)^2*((D n b).coeff (a+b) : ℚ) := by
+    rw [he]
+    refine hwgt.trans (add_le_add_right ?_ _)
+    apply sum_le_sum
+    intro i hi
+    obtain ⟨hai,hib⟩ := mem_Icc.mp hi
+    rw [hloc i hib, ← mul_assoc]
+    have hW := W_min_plus_two n a b i (a+b-i) hn hbn hai (by omega) (by omega)
+    rw [show ((a+b-i:ℕ):ℚ)-a = (b:ℚ)-i by rw [Nat.cast_sub (by omega : i ≤ a+b)]; push_cast; ring] at hW
+    exact mul_le_mul_of_nonneg_right hW
+      (localQ_nonneg_inward _ _ _ (by exact_mod_cast hn) hh (by dsimp [h]; linarith))
+  exact_mod_cast nonneg_of_mul_nonneg_right hs (by positivity : 0 < 2*(n:ℚ)^4*(n+1)^2)
+
+/-- A single quadratic bound works simultaneously at every inward offset. -/
+theorem inward_eventual (b c : ℕ) (hc : 1 ≤ c) (hb : 128*c^2 ≤ b) (d : ℕ) :
+    0 ≤ (D (b+c) b).coeff d := by
+  have hs : c ≤ c^2 := by nlinarith
+  have hb₁ : 1 ≤ b := by omega
+  by_cases hd : 2*b < d
+  · rw [coeff_above_support _ _ _ hb₁ hd]
+  by_cases hlo : d < b
+  · exact coeff_below_cutoff _ _ _ (by omega) hlo (by omega)
+  obtain ⟨a,rfl⟩ : ∃ a, d=a+b := ⟨d-b,by omega⟩
+  apply enhanced_middle (b+c) b a (by omega) hb₁ (by omega) (by omega)
+  have ha' : (a:ℚ) ≤ b := by exact_mod_cast (show a ≤ b by omega)
+  have hb' : 128*(c:ℚ)^2 ≤ b := by exact_mod_cast hb
+  have he := inward_bound a ((b:ℚ)-a) c (by positivity) (sub_nonneg.mpr ha')
+    (by exact_mod_cast hc) (by linarith)
+  rw [show (a:ℚ)+(b-a) = b by ring] at he
+  push_cast
+  exact he
+
+#print axioms extra_sum
+#print axioms enhanced_middle
+#print axioms inward_eventual
+end SunSquare.Shift
+
+end
+
+/-! ## Even moments through order fourteen -/
+
+section
+
+open Finset
+
+namespace SunSquare.Shift
+
+/-- A central difference gives the moment sum on a grid of either parity. -/
+private theorem grid_sum_of_step (m : ℕ) (G : ℚ → ℚ)
+    (hsym : ∀ x, G (-x-2) = G x)
+    (hstep : ∀ x, (x+1/2)*G (2*x) - (x-1/2)*G (2*x-2) = x^m)
+    (a b : ℕ) (hab : a ≤ b) :
+    (∑ i ∈ Icc a b, ((i:ℚ)-(a+(b:ℚ))/2)^m) =
+      ((b:ℚ)-a+1) * G ((b:ℚ)-a) := by
+  let h : ℚ := (a+(b:ℚ))/2
+  let F (i : ℕ) := ((i:ℚ)-h-1/2) * G (2*((i:ℚ)-h)-2)
+  have grid : Icc a b = Ico a (b+1) := by
+    ext i
+    simp only [mem_Icc, mem_Ico]
+    omega
+  rw [grid]
+  calc
+    _ = ∑ i ∈ Ico a (b+1), (F (i+1)-F i) := by
+      refine sum_congr rfl ?_
+      intro i _
+      dsimp [F]
+      push_cast
+      rw [show (i:ℚ)+1-h-1/2 = ((i:ℚ)-h)+1/2 by ring,
+          show 2*((i:ℚ)+1-h)-2 = 2*((i:ℚ)-h) by ring]
+      exact (hstep ((i:ℚ)-h)).symm
+    _ = F (b+1)-F a := sum_Ico_sub F (by omega)
+    _ = _ := by
+      dsimp [F,h]
+      push_cast
+      rw [show 2*((b:ℚ)+1-(a+(b:ℚ))/2)-2 = (b:ℚ)-a by ring,
+          show 2*((a:ℚ)-(a+(b:ℚ))/2)-2 = -((b:ℚ)-a)-2 by ring, hsym]
+      ring
+
+/-- Uniform centered moment of order 2 on a grid of width `r`. -/
+def grid2 (r : ℚ) : ℚ :=
+  ((r+1)^2/12 - 1/12)/1
+
+theorem grid2_sum (a b : ℕ) (hab : a ≤ b) :
+    (∑ i ∈ Icc a b, ((i:ℚ)-(a+(b:ℚ))/2)^2) =
+      ((b:ℚ)-a+1) * grid2 ((b:ℚ)-a) := by
+  apply grid_sum_of_step 2 grid2 _ _ a b hab
+  · intro x
+    unfold grid2
+    ring
+  · intro x
+    unfold grid2
+    ring
+
+/-- Uniform centered moment of order 4 on a grid of width `r`. -/
+def grid4 (r : ℚ) : ℚ :=
+  ((r+1)^4/80 - (r+1)^2/24 + 7/240)/1
+
+theorem grid4_sum (a b : ℕ) (hab : a ≤ b) :
+    (∑ i ∈ Icc a b, ((i:ℚ)-(a+(b:ℚ))/2)^4) =
+      ((b:ℚ)-a+1) * grid4 ((b:ℚ)-a) := by
+  apply grid_sum_of_step 4 grid4 _ _ a b hab
+  · intro x
+    unfold grid4
+    ring
+  · intro x
+    unfold grid4
+    ring
+
+/-- Uniform centered moment of order 6 on a grid of width `r`. -/
+def grid6 (r : ℚ) : ℚ :=
+  ((r+1)^6/448 - (r+1)^4/64 + 7*(r+1)^2/192 - 31/1344)/1
+
+theorem grid6_sum (a b : ℕ) (hab : a ≤ b) :
+    (∑ i ∈ Icc a b, ((i:ℚ)-(a+(b:ℚ))/2)^6) =
+      ((b:ℚ)-a+1) * grid6 ((b:ℚ)-a) := by
+  apply grid_sum_of_step 6 grid6 _ _ a b hab
+  · intro x
+    unfold grid6
+    ring
+  · intro x
+    unfold grid6
+    ring
+
+/-- Uniform centered moment of order 8 on a grid of width `r`. -/
+def grid8 (r : ℚ) : ℚ :=
+  ((r+1)^8/2304 - (r+1)^6/192 + 49*(r+1)^4/1920 - 31*(r+1)^2/576 + 127/3840)/1
+
+theorem grid8_sum (a b : ℕ) (hab : a ≤ b) :
+    (∑ i ∈ Icc a b, ((i:ℚ)-(a+(b:ℚ))/2)^8) =
+      ((b:ℚ)-a+1) * grid8 ((b:ℚ)-a) := by
+  apply grid_sum_of_step 8 grid8 _ _ a b hab
+  · intro x
+    unfold grid8
+    ring
+  · intro x
+    unfold grid8
+    ring
+
+/-- Uniform centered moment of order 10 on a grid of width `r`. -/
+def grid10 (r : ℚ) : ℚ :=
+  ((r+1)^10/11264 - 5*(r+1)^8/3072 + 7*(r+1)^6/512 - 31*(r+1)^4/512 + 127*(r+1)^2/1024 - 2555/33792)/1
+
+theorem grid10_sum (a b : ℕ) (hab : a ≤ b) :
+    (∑ i ∈ Icc a b, ((i:ℚ)-(a+(b:ℚ))/2)^10) =
+      ((b:ℚ)-a+1) * grid10 ((b:ℚ)-a) := by
+  apply grid_sum_of_step 10 grid10 _ _ a b hab
+  · intro x
+    unfold grid10
+    ring
+  · intro x
+    unfold grid10
+    ring
+
+/-- Uniform centered moment of order 12 on a grid of width `r`. -/
+def grid12 (r : ℚ) : ℚ :=
+  ((r+1)^12/53248 - (r+1)^10/2048 + 77*(r+1)^8/12288 - 341*(r+1)^6/7168 + 4191*(r+1)^4/20480 - 2555*(r+1)^2/6144 + 1414477/5591040)/1
+
+theorem grid12_sum (a b : ℕ) (hab : a ≤ b) :
+    (∑ i ∈ Icc a b, ((i:ℚ)-(a+(b:ℚ))/2)^12) =
+      ((b:ℚ)-a+1) * grid12 ((b:ℚ)-a) := by
+  apply grid_sum_of_step 12 grid12 _ _ a b hab
+  · intro x
+    unfold grid12
+    ring
+  · intro x
+    unfold grid12
+    ring
+
+/-- Uniform centered moment of order 14 on a grid of width `r`. -/
+def grid14 (r : ℚ) : ℚ :=
+  ((r+1)^14/245760 - 7*(r+1)^12/49152 + 637*(r+1)^10/245760 - 4433*(r+1)^8/147456 + 18161*(r+1)^6/81920 - 46501*(r+1)^4/49152 + 1414477*(r+1)^2/737280 - 57337/49152)/1
+
+theorem grid14_sum (a b : ℕ) (hab : a ≤ b) :
+    (∑ i ∈ Icc a b, ((i:ℚ)-(a+(b:ℚ))/2)^14) =
+      ((b:ℚ)-a+1) * grid14 ((b:ℚ)-a) := by
+  apply grid_sum_of_step 14 grid14 _ _ a b hab
+  · intro x
+    unfold grid14
+    ring
+  · intro x
+    unfold grid14
+    ring
+
+end SunSquare.Shift
+
+#print axioms SunSquare.Shift.grid2_sum
+#print axioms SunSquare.Shift.grid4_sum
+#print axioms SunSquare.Shift.grid6_sum
+#print axioms SunSquare.Shift.grid8_sum
+#print axioms SunSquare.Shift.grid10_sum
+#print axioms SunSquare.Shift.grid12_sum
+#print axioms SunSquare.Shift.grid14_sum
+
+end
+
+/-! ## Upper bound on the central weights -/
+
+section
+
+open SunSquare.WZ
+namespace SunSquare.Shift
+
+/-- A polynomial upper bound for products of incremental linear factors. -/
+def major (x : ℚ) : ℚ := 1+x+x^2/2+x^3/6+x^4/24+x^5/84
+
+private theorem major_step (x y : ℚ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : x ≤ 3/2) :
+    (1+y)*major x ≤ major (x+y) := by
+  have he : major (x+y) - (1+y)*major x =
+      y*x^4*(3/2-x)/84 + y^2/2 + (3*x*y^2+y^3)/6 +
+        (6*x^2*y^2+4*x*y^3+y^4)/24 +
+        (10*x^3*y^2+10*x^2*y^3+5*x*y^4+y^5)/84 := by unfold major; ring
+  apply sub_nonneg.mp
+  rw [he]
+  have h : 0 ≤ 3/2-x := sub_nonneg.mpr hu
+  positivity
+
+private theorem step_algebra (D c r g A B : ℚ) (hD : 0<D) (hc : 0≤c) (hg : 0≤g)
+    (hgr : g≤r) (ha : 0<A) (hab : A≤B)
+    (hupper : D*c*(2*A+r*c) ≤ A^2) :
+    (B+g*c)^2 ≤ B^2*(1+g/D) := by
+  have hr : 0≤r := hg.trans hgr
+  have h₁ : (2*D*c)*A ≤ A*A := by nlinarith only [hupper, mul_nonneg (mul_nonneg hD.le hc) (mul_nonneg hr hc)]
+  have h₂ : 2*D*c ≤ A := le_of_mul_le_mul_right h₁ ha
+  have h₃ : D*c*(2*B+g*c) ≤ B^2 := by
+    have hinc := mul_nonneg (sub_nonneg.mpr hab) (show 0≤B+A-2*D*c by linarith)
+    have hrg := mul_nonneg (show 0≤D*c*c by positivity) (sub_nonneg.mpr hgr)
+    nlinarith only [hupper,hinc,hrg]
+  have h₄ := mul_le_mul_of_nonneg_right h₃ hg
+  rw [show 1+g/D=(D+g)/D by field_simp,←mul_div_assoc,le_div_iff₀ hD]
+  nlinarith only [h₄]
+
+private theorem weight_step_upper (n a b i j : ℕ) (D : ℚ) (hn : 2≤n) (hai : a≤ i)
+    (hij : i≤j) (hjb : j≤b) (hD : 0<D)
+    (hA : let A := ((a:ℚ)+1)*(n+a)
+          D*((n:ℚ)-1)*(2*A+((b:ℚ)-a)*(n-1)) ≤ A^2) :
+    W n (i+1) j ≤ W n i (j+1) * (1+((j:ℚ)-i)/D) := by
+  let A : ℚ := ((a:ℚ)+1)*(n+a)
+  let B : ℚ := ((i:ℚ)+1)*(n+j)
+  let C : ℚ := ((j:ℚ)+1)*(n+i)
+  have hn' : (2:ℚ) ≤ n := by exact_mod_cast hn
+  have ha' : (a:ℚ) ≤ i := by exact_mod_cast hai
+  have hi' : (i:ℚ) ≤ j := by exact_mod_cast hij
+  have hj' : (j:ℚ) ≤ b := by exact_mod_cast hjb
+  have hn₀ : (0:ℚ)<n := by linarith
+  have hA₀ : 0<A := by dsimp [A]; positivity
+  have hB₀ : 0<B := by dsimp [B]; positivity
+  have hAB : A≤B := mul_le_mul (by linarith) (by linarith) (by positivity) (by positivity)
+  have hCB : C=B+((j:ℚ)-i)*((n:ℚ)-1) := by dsimp [C,B]; ring
+  have hratio : B^2 * W n (i+1) j = C^2 * W n i (j+1) := by
+    unfold B C W
+    calc
+      _ = (((i:ℚ)+1)^2*u n (i+1))*(((n:ℚ)+j)^2*u n j) := by ring
+      _ = _ := by rw [u_step n i (by omega), ←u_step n j (by omega)]; ring
+  have hbound : C^2 ≤ B^2*(1+((j:ℚ)-i)/D) := by
+    rw [hCB]
+    exact step_algebra D ((n:ℚ)-1) ((b:ℚ)-a) ((j:ℚ)-i) A B hD (by linarith)
+      (by linarith) (by linarith) hA₀ hAB hA
+  have hw : 0 ≤ W n i (j+1) := by unfold W u raw; positivity
+  apply le_of_mul_le_mul_left (a := B^2) _ (by positivity)
+  rw [hratio]
+  calc
+    _ ≤ (B^2*(1+((j:ℚ)-i)/D))*W n i (j+1) := mul_le_mul_of_nonneg_right hbound hw
+    _ = _ := by ring
+
+private theorem major_spread (n a b k j : ℕ) (D : ℚ) (hn : 2≤n) (_hb : b≤n)
+    (hij : a+k≤j) (hs : j+k=b) (hD : 0<D) (hR : ((b:ℚ)-a)^2 ≤ 6*D)
+    (hA : let A := ((a:ℚ)+1)*(n+a)
+          D*((n:ℚ)-1)*(2*A+((b:ℚ)-a)*(n-1)) ≤ A^2) :
+    W n (a+k) j ≤ W n a b * major ((k:ℚ)*((j:ℚ)-a)/D) := by
+  induction k generalizing j with
+  | zero => simp at hs; subst j; simp [major]
+  | succ k ih =>
+    have hs₁ : j+1+k=b := by omega
+    have hh := ih (j+1) (by omega) hs₁
+    have hstep := weight_step_upper n a b (a+k) j D hn (by omega) (by omega) (by omega) hD hA
+    push_cast at hh hstep ⊢
+    rw [show a+(k+1)=(a+k)+1 by omega]
+    let x : ℚ := (k:ℚ)*((j:ℚ)+1-a)/D
+    let y : ℚ := ((j:ℚ)-(a+k))/D
+    have hj' : (a:ℚ)+k ≤ j := by exact_mod_cast (show a+k ≤ j by omega)
+    have hs' : (j:ℚ)+1+k=b := by exact_mod_cast hs₁
+    have hx : 0≤x := div_nonneg (mul_nonneg (by positivity) (by linarith)) hD.le
+    have hy : 0≤y := div_nonneg (by linarith) hD.le
+    have hu : x≤3/2 := by
+      apply (div_le_iff₀ hD).mpr
+      have hsym : (b:ℚ)-a = (k:ℚ)+((j:ℚ)+1-a) := by linarith
+      rw [hsym] at hR
+      nlinarith only [hR,sq_nonneg ((k:ℚ)-((j:ℚ)+1-a))]
+    have hxy : x+y = ((k:ℚ)+1)*((j:ℚ)-a)/D := by dsimp [x,y]; ring
+    have hw : 0≤W n a b := by unfold W u raw; positivity
+    calc
+      _ ≤ W n (a+k) (j+1) * (1+y) := hstep
+      _ ≤ (W n a b * major x) * (1+y) := mul_le_mul_of_nonneg_right hh (by positivity)
+      _ = W n a b*((1+y)*major x) := by ring
+      _ ≤ W n a b*major (x+y) := mul_le_mul_of_nonneg_left (major_step x y hx hy hu) hw
+      _ = _ := by rw [hxy]
+
+/-- A fifth-degree upper bound for the weight on a symmetric grid. -/
+theorem W_max_five (n a b i j : ℕ) (D : ℚ) (hn : 2≤n) (hb : b≤n) (hai : a≤ i) (haj : a≤j)
+    (hd : i+j=a+b) (hD : 0<D) (hR : ((b:ℚ)-a)^2 ≤ 6*D)
+    (hA : let A := ((a:ℚ)+1)*(n+a)
+          D*((n:ℚ)-1)*(2*A+((b:ℚ)-a)*(n-1)) ≤ A^2) :
+    W n i j ≤ W n a b * major ((((i:ℚ)-a)*((j:ℚ)-a))/D) := by
+  rcases le_total i j with h | h
+  · have hh := major_spread n a b (i-a) j D hn hb (by omega) (by omega) hD hR hA
+    rwa [show a+(i-a)=i by omega,Nat.cast_sub hai] at hh
+  · have hh := major_spread n a b (j-a) i D hn hb (by omega) (by omega) hD hR hA
+    rw [show a+(j-a)=j by omega,Nat.cast_sub haj,
+      show W n j i = W n i j by unfold W; rw [mul_comm]] at hh
+    simpa only [mul_comm ((j:ℚ)-a) ((i:ℚ)-a)] using hh
+
+#print axioms W_max_five
+end SunSquare.Shift
+
+end
+
+/-! ## Upper certificate for the interior coefficient -/
+
+section
+
+open Finset SunSquare.WZ
+namespace SunSquare.Shift
+
+/-! Upper estimate using a degree-five majorant for the central weights. -/
+def corr (t p : ℚ) : ℚ :=
+  t^4*p+t^3*p^2/2+t^2*p^3/6+t*p^4/24+p^5/84
+
+private def e0 (t r : ℚ) : ℚ := r^10/86016 + r^8*t/6144 + r^6*t^2/384 + r^4*t^3/32 + r^2*t^4/4
+private def e1 (t r : ℚ) : ℚ := -5*r^8/21504 - r^6*t/384 - r^4*t^2/32 - r^2*t^3/4 - t^4
+private def e2 (t r : ℚ) : ℚ := 5*r^6/2688 + r^4*t/64 + r^2*t^2/8 + t^3/2
+private def e3 (t r : ℚ) : ℚ := -5*r^4/672 - r^2*t/24 - t^2/6
+private def e4 (t r : ℚ) : ℚ := 5*r^2/336 + t/24
+private def e5 (_t _r : ℚ) : ℚ := -1/84
+
+def corrMean (A B C r t : ℚ) : ℚ :=
+  (C*e0 t r) +
+  (C*e1 t r + B*e0 t r)*grid2 r +
+  (C*e2 t r + B*e1 t r + A*e0 t r)*grid4 r +
+  (C*e3 t r + B*e2 t r + A*e1 t r)*grid6 r +
+  (C*e4 t r + B*e3 t r + A*e2 t r)*grid8 r +
+  (C*e5 t r + B*e4 t r + A*e3 t r)*grid10 r +
+  (B*e5 t r + A*e4 t r)*grid12 r +
+  (A*e5 t r)*grid14 r
+
+private theorem corr_poly (A B C r t x : ℚ) :
+    corr t (r^2/4-x^2)*(A*x^4+B*x^2+C) =
+    (C*e0 t r) +
+    (C*e1 t r + B*e0 t r)*x^2 +
+    (C*e2 t r + B*e1 t r + A*e0 t r)*x^4 +
+    (C*e3 t r + B*e2 t r + A*e1 t r)*x^6 +
+    (C*e4 t r + B*e3 t r + A*e2 t r)*x^8 +
+    (C*e5 t r + B*e4 t r + A*e3 t r)*x^10 +
+    (B*e5 t r + A*e4 t r)*x^12 +
+    (A*e5 t r)*x^14 := by
+  unfold corr e0 e1 e2 e3 e4 e5
+  ring
+
+theorem corr_sum (A B C t : ℚ) (a b : ℕ) (hab : a ≤ b) :
+    let r := (b:ℚ)-a
+    let h := ((a:ℚ)+b)/2
+    (∑ i ∈ Icc a b, corr t (((i:ℚ)-a)*((b:ℚ)-i))*
+      (A*((i:ℚ)-h)^4+B*((i:ℚ)-h)^2+C)) =
+        (r+1)*corrMean A B C r t := by
+  let r := (b:ℚ)-a
+  let h := ((a:ℚ)+b)/2
+  have hprod (i : ℕ) : ((i:ℚ)-a)*((b:ℚ)-i) = r^2/4-((i:ℚ)-h)^2 := by
+    dsimp [r,h]; ring
+  dsimp only
+  simp_rw [hprod, show h = ((a:ℚ)+b)/2 by rfl, corr_poly]
+  simp only [sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul,
+    Nat.card_Icc, grid2_sum a b hab, grid4_sum a b hab, grid6_sum a b hab, grid8_sum a b hab, grid10_sum a b hab, grid12_sum a b hab, grid14_sum a b hab]
+  rw [Nat.cast_sub (by omega : a ≤ b+1)]
+  push_cast
+  dsimp [corrMean,r]
+  ring
+
+def qCorr (n b a t : ℚ) : ℚ :=
+  let h := (a+b)/2
+  corrMean (quarticA n h) (quarticB n h) (quarticC n h) (b-a) t
+
+def negCert (n b a t : ℚ) : ℚ :=
+  t^5*cleared n b a + 30*((n+a-1)*(b+1))^2*qCorr n b a t
+
+set_option maxHeartbeats 24000000 in
+set_option maxRecDepth 12000 in
+theorem neg_cert (x : ℚ) (hx : 0 ≤ x) :
+    let c := x+150
+    let b := 29*c^2
+    negCert (b+c) b (b-13*c) (b-24*c) < 0 := by
+  apply neg_pos.mp
+  unfold negCert qCorr cleared upperMean quarticMean quarticA quarticB quarticC
+    edgeQuot incoming outgoing corrMean e0 e1 e2 e3 e4 e5 grid2 grid4 grid6 grid8 grid10 grid12 grid14
+  dsimp only
+  ring_nf
+  positivity
+
+#print axioms neg_cert
+#print axioms corr_sum
+end SunSquare.Shift
+
+end
+
+/-! ## A negative interior coefficient at a quadratic cutoff -/
+
+section
+
+open Finset SunSquare.WZ
+namespace SunSquare.Shift
+
+private theorem negative_bound (n b a : ℕ) (t : ℚ) (hn : 2 ≤ n) (hb : 1 ≤ b)
+    (hab : a ≤ b) (ht : 0 < t) (hval : negCert n b a t < 0) :
+    let h : ℚ := ((a:ℚ)+b)/2
+    ((b:ℚ)-a+1)*(upperMean n b a + qCorr n b a t/t^5) +
+      2*h*boundary n b (a+b) a b (fun _ _ => fluxScale n h) < 0 := by
+  have hn' : (2:ℚ) ≤ n := by exact_mod_cast hn
+  have hab' : (a:ℚ) ≤ b := by exact_mod_cast hab
+  have hden : (0:ℚ) < (n:ℚ)+a-1 := by linarith [Nat.cast_nonneg (α := ℚ) a]
+  let D₀ := 30*(((n:ℚ)+a-1)*(b+1))^2
+  have hd : 0 < D₀ := by unfold D₀; positivity
+  have H := inward_cleared_eq n b a hn hb
+  have hv := mul_neg_of_pos_of_neg (show (0:ℚ) < b-a+1 by linarith) hval
+  apply neg_of_mul_neg_right _ (show 0 ≤ t^5*D₀ by positivity)
+  unfold negCert at hv
+  dsimp only [D₀] at *
+  convert hv using 1
+  field_simp
+  linear_combination t^5*H
+
+set_option maxHeartbeats 2400000 in
+theorem negative_middle (n b a : ℕ) (t : ℚ) (hn : 2 ≤ n) (hb : 1 ≤ b) (hab : a ≤ b)
+    (hbn : b ≤ n) (ht : 0 < t) (hR : ((b:ℚ)-a)^2 ≤ 6*t)
+    (hA : let A := ((a:ℚ)+1)*(n+a)
+          t*((n:ℚ)-1)*(2*A+((b:ℚ)-a)*(n-1)) ≤ A^2)
+    (hval : negCert n b a t < 0) :
+    (D n b).coeff (a+b) < 0 := by
+  let h : ℚ := ((a:ℚ)+b)/2
+  let H : ℕ → ℕ → ℚ := fun _ _ => fluxScale n h
+  let ω (i : ℕ) := major ((((i:ℚ)-a)*((b:ℚ)-i))/t)
+  let E := qCorr n b a t
+  have hn' : 0 < (n:ℚ) := by exact_mod_cast (show 0 < n by omega)
+  have hb' : 0 < (b:ℚ) := by exact_mod_cast (show 0 < b by omega)
+  have hbn' : (b:ℚ) ≤ n := by exact_mod_cast hbn
+  have hab' : (a:ℚ) ≤ b := by exact_mod_cast hab
+  have hh : 0 < h := by dsimp [h]; positivity
+  have hsum : h * (∑ i ∈ Icc a b, ω i * localQ n h ((i:ℚ)-h)) =
+      ((b:ℚ)-a+1)*(upperMean n b a + E/t^5) := by
+    let f (i : ℕ) := quarticA n h*((i:ℚ)-h)^4 + quarticB n h*((i:ℚ)-h)^2 + quarticC n h
+    have term (i : ℕ) : h * (ω i * localQ n h ((i:ℚ)-h)) =
+        f i + (corr t (((i:ℚ)-a)*((b:ℚ)-i))*f i)/t^5 := by
+      rw [mul_left_comm, localQ_expand _ _ _ hh]
+      dsimp [ω,f,major,corr]
+      field_simp
+      ring
+    rw [mul_sum]
+    simp_rw [term]
+    rw [sum_add_distrib, ← Finset.sum_div]
+    dsimp only [f,h,E,upperMean,qCorr]
+    rw [quartic_sum _ _ _ a b hab,corr_sum _ _ _ t a b hab]
+    ring
+  have hbare : (∑ i ∈ Icc a b, ω i * localQ n h ((i:ℚ)-h)) +
+      2 * boundary n b (a+b) a b H < 0 := by
+    apply neg_of_mul_neg_right _ hh.le
+    rw [mul_add, hsum, ← mul_assoc, mul_comm h 2]
+    exact negative_bound n b a t hn hb hab ht hval
+  have hloc (i : ℕ) (hi : i ≤ b) : Dsym n i (a+b-i) + G n i (a+b-i) H =
+      localQ n h ((i:ℚ)-h) := by
+    have he : (i:ℚ) + ((a+b-i:ℕ):ℚ) = (a:ℚ)+b := by
+      exact_mod_cast (show i+(a+b-i)=a+b by omega)
+    have hv := localQ_eq n i (a+b-i)
+    rw [he, show ((i:ℚ)-((a+b-i:ℕ):ℚ))/2 = (i:ℚ)-((a:ℚ)+b)/2 by linarith] at hv
+    exact hv
+  have hw : 0 < W n a b := by
+    have hu (k : ℕ) : 0 < u n k := by
+      unfold u raw
+      have hk := Nat.choose_pos (show k ≤ n-1+k by omega)
+      positivity
+    exact mul_pos (hu _) (hu _)
+  have hwgt := mul_neg_of_pos_of_neg hw hbare
+  rw [mul_add, mul_sum, ← mul_assoc (W n a b), mul_comm (W n a b) 2] at hwgt
+  have he := certificate_identity n b (a+b) (by omega) hb (by omega) H (fun _ _ => rfl)
+  rw [Nat.add_sub_cancel, min_eq_left (by omega : b ≤ a+b)] at he
+  have hs : 2*(n:ℚ)^4*(n+1)^2*((D n b).coeff (a+b) : ℚ) < 0 := by
+    rw [he]
+    refine lt_of_le_of_lt (add_le_add_right ?_ _) hwgt
+    apply sum_le_sum
+    intro i hi
+    obtain ⟨hai,hib⟩ := mem_Icc.mp hi
+    rw [hloc i hib, ← mul_assoc (W n a b)]
+    have hW := W_max_five n a b i (a+b-i) t hn hbn hai (by omega) (by omega) ht hR hA
+    rw [show ((a+b-i:ℕ):ℚ)-a = (b:ℚ)-i by rw [Nat.cast_sub (by omega : i ≤ a+b)]; push_cast; ring] at hW
+    exact mul_le_mul_of_nonneg_right hW
+      (localQ_nonneg_inward _ _ _ (by exact_mod_cast hn) hh (by dsimp [h]; linarith))
+  exact_mod_cast neg_of_mul_neg_right hs (by positivity : 0 ≤ 2*(n:ℚ)^4*(n+1)^2)
+
+private theorem ratio_certificate (x : ℚ) (hx : 0 ≤ x) :
+    let c := x+150
+    let b := 29*c^2
+    let n := b+c
+    let a := b-13*c
+    let A := (a+1)*(n+a)
+    0 ≤ A^2 - (b-24*c)*(n-1)*(2*A+(b-a)*(n-1)) := by
+  dsimp only
+  ring_nf
+  positivity
+
+/-- A negative interior coefficient at a cutoff of 29 times the squared offset. -/
+theorem inward_obstruction (c : ℕ) (hc : 150 ≤ c) :
+    (D (29*c^2+c) (29*c^2)).coeff (58*c^2-13*c) < 0 := by
+  let b := 29*c^2
+  let n := b+c
+  let a := b-13*c
+  have hs : 150*c ≤ c^2 := by nlinarith
+  have hb : 1 ≤ b := by dsimp [b]; omega
+  have ha : 13*c ≤ b := by dsimp [b]; omega
+  have hn : 2 ≤ n := by dsimp [n]; omega
+  have hab : a ≤ b := by dsimp [a]; omega
+  rw [show 58*c^2-13*c = a+b by dsimp [a,b]; omega]
+  let t := (b:ℚ)-24*c
+  have hc' : (150:ℚ) ≤ c := by exact_mod_cast hc
+  have hbc : (b:ℚ)=29*(c:ℚ)^2 := by dsimp [b]; push_cast; rfl
+  have hac : (a:ℚ)=(b:ℚ)-13*c := by dsimp [a]; rw [Nat.cast_sub ha]; push_cast; rfl
+  have hnc : (n:ℚ)=(b:ℚ)+c := by dsimp [n]; push_cast; rfl
+  have ht : 0 < t := by dsimp [t]; nlinarith
+  have hx : 0 ≤ (c:ℚ)-150 := by linarith
+  change (D n b).coeff (a+b) < 0
+  apply negative_middle n b a t hn hb hab (by dsimp [n]; omega) ht
+  · rw [hac, hbc]; dsimp [t]; nlinarith
+  · have h := ratio_certificate ((c:ℚ)-150) hx
+    dsimp only at h
+    rw [sub_add_cancel] at h
+    dsimp only [t]
+    rw [hnc,hac,hbc]
+    exact sub_nonneg.mp h
+  · have h := neg_cert ((c:ℚ)-150) hx
+    dsimp only at h
+    rw [sub_add_cancel] at h
+    dsimp only [t]
+    rw [hnc,hac,hbc]
+    exact h
+
+#print axioms negative_middle
+#print axioms inward_obstruction
+
+end SunSquare.Shift
+
+end
+
+/-! ## The least eventual cutoff -/
+
+section
+
+namespace SunSquare.Shift
+
+/-- The last failure, rather than an assumption of monotonicity in b. -/
+def goodFrom (c B : ℕ) : Prop :=
+  1 ≤ B ∧ ∀ b : ℕ, B ≤ b → ∀ d : ℕ, 0 ≤ (D (b+c) b).coeff d
+
+theorem inward_exists (c : ℕ) (hc : 1 ≤ c) : ∃ B, goodFrom c B := by
+  have hh : c ≤ c^2 := by nlinarith
+  exact ⟨128*c^2,by omega,fun b hb d => inward_eventual b c hc hb d⟩
+
+open scoped Classical in
+noncomputable def onset (c : ℕ) : ℕ :=
+  if hc : 1 ≤ c then Nat.find (inward_exists c hc) else 1
+
+theorem onset_spec (c : ℕ) (hc : 1 ≤ c) :
+    goodFrom c (onset c) ∧ ∀ B, goodFrom c B → onset c ≤ B := by
+  classical
+  unfold onset
+  rw [dif_pos hc]
+  exact ⟨Nat.find_spec _,fun _ h => Nat.find_min' _ h⟩
+
+/-- All inward shifts have a least eventual cutoff of quadratic order. -/
+theorem onset_bounds (c : ℕ) (hc : 1 ≤ c) :
+    c^2+(c+1)/2 ≤ onset c ∧ onset c ≤ 128*c^2 := by
+  obtain ⟨h,m⟩ := onset_spec c hc
+  have hs : c ≤ c^2 := by nlinarith
+  exact ⟨(Penultimate.inward_nonnegative_iff _ _ h.1 hc).mp (h.2 _ le_rfl _),
+         m _ ⟨by omega,fun b hb d => inward_eventual b c hc hb d⟩⟩
+
+theorem onset_last_failure (c : ℕ) (hc : 1 ≤ c) :
+    ∃ d : ℕ, (D (onset c-1+c) (onset c-1)).coeff d < 0 := by
+  obtain ⟨h,m⟩ := onset_spec c hc
+  have hl := (onset_bounds c hc).1
+  have hs : c ≤ c^2 := by nlinarith
+  by_contra! hn
+  have hsmall : goodFrom c (onset c-1) := by
+    refine ⟨by omega,?_⟩
+    intro b hb d
+    rcases hb.eq_or_lt with hh | hh
+    · subst b; exact hn d
+    · exact h.2 b (by omega) d
+  have := m _ hsmall
+  omega
+
+theorem onset_quadratic (c : ℕ) (hc : 150 ≤ c) :
+    29*c^2 < onset c ∧ onset c ≤ 128*c^2 := by
+  refine ⟨?_,(onset_bounds c (by omega)).2⟩
+  by_contra! h
+  exact (inward_obstruction c hc).not_ge ((onset_spec c (by omega)).1.2 _ h _)
+
+#print axioms onset_spec
+#print axioms onset_bounds
+#print axioms onset_last_failure
+#print axioms onset_quadratic
+
+end SunSquare.Shift
+
+end
+
+/-! ## Why fixed end windows are insufficient -/
+
+section
+
+namespace SunSquare.Shift
+
+/-- Testing nonnegativity in any two end windows of fixed size cannot guarantee
+the coefficientwise sign for inward truncations. In fact both tested blocks
+are nonnegative and there is a strictly negative coefficient between them. -/
+theorem no_fixed_window (k : ℕ) :
+    ∃ b c d : ℕ, 1 ≤ c ∧ k < d ∧ d+k < 2*b ∧
+      (∀ i : ℕ, i ≤ k → 0 ≤ (D (b+c) b).coeff i ∧ 0 ≤ (D (b+c) b).coeff (2*b-i)) ∧
+      (D (b+c) b).coeff d < 0 := by
+  let c := k+150
+  have hc : 150 ≤ c := by dsimp [c]; omega
+  have hk : k < c := by dsimp [c]; omega
+  have hs : c ≤ c^2 := by nlinarith
+  refine ⟨29*c^2,c,58*c^2-13*c,by omega,by omega,by omega,?_,inward_obstruction c hc⟩
+  intro i hi
+  exact ⟨coeff_below_cutoff _ _ _ (by omega) (by omega) (by omega),
+    inward_window c i hc (by omega)⟩
+
+theorem through_twice_row_add_one (n b : ℕ) (hn : 1 ≤ n) (hnb : n ≤ b)
+    (d : ℕ) (hd : d ≤ 2*n+1) : 0 ≤ (D n b).coeff d := by
+  rcases hd.eq_or_lt with he | he
+  · rw [he]
+    exact first_above_twice_row n b hn hnb
+  exact through_twice_row n b hn hnb d (by omega)
+
+#check Penultimate.inward_sign
+#check inward_eventual
+#check inward_obstruction
+#check onset_quadratic
+#check no_fixed_window
+#print axioms no_fixed_window
+#print axioms through_twice_row_add_one
 end SunSquare.Shift
 
 end

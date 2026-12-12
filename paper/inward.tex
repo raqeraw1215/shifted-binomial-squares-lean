@@ -1,0 +1,350 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage[margin=1.04in]{geometry}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Inward truncations of rising-binomial squares}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\mean}[1]{\left\langle #1\right\rangle}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\title{Inward truncations of rising-binomial squares}
+\author{\normalsize Research supplement to \emph{A sharp threshold for coefficientwise log-convexity}\\[-2pt]
+\normalsize\emph{of shifted rising-binomial squares}}
+\date{\small 11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that the least eventual cutoff for coefficientwise log-convexity
+under an inward shift $c$ has order $c^2$. For $c\ge150$ it lies
+strictly above $29c^2$ and at most at $128c^2$. We determine the exact
+sign of the penultimate coefficient. A family of negative interior
+coefficients shows that nonnegativity on two end intervals of any
+prescribed length cannot guarantee nonnegativity everywhere.
+\end{abstract}
+
+\section{Statements}
+Write
+\[
+ F_{n,b}=\sum_{k=0}^b\binom{n+k}{k}^{\!2}q^k,\qquad
+ D_{n,b}=F_{n-1,b-1}F_{n+1,b+1}-F_{n,b}^2,\qquad C_d=[q^d]D_{n,b}.
+\]
+In the inward direction set $n=b+c$, with $b,c\ge1$ integers.
+Thus $c$ measures the distance \emph{below} the diagonal.
+Define $T(c)$ as the least positive integer $B$ for which $C_d\ge0$
+for every $b\ge B$ and every $d\ge0$.
+
+\begin{theorem}\label{main}
+For every $c\ge1$ the cutoff $T(c)$ exists and
+\[
+ c^2+\lceil c/2\rceil\le T(c)\le128c^2 .
+\]
+The lower endpoint is the exact threshold for $C_{2b-1}$, which is
+strictly negative below it and strictly positive from it onward.
+For $c\ge150$ one has the stronger lower bound $T(c)>29c^2$.
+\end{theorem}
+\begin{theorem}\label{ends}
+Let $c\ge150$ and $b=29c^2$. Then
+\[
+ C_d\ge0\ (0\le d<b),\qquad C_{2b-j}\ge0\ (0\le j\le4c),
+ \qquad C_{2b-13c}<0 .
+\]
+\end{theorem}
+Taking $c=k+150$ gives a negative coefficient strictly between the
+two blocks of indices $0,\ldots,k$ and $2b-k,\ldots,2b$, all of which
+pass the sign test. The definition of $T(c)$ allows earlier isolated
+successes. No monotonicity in $b$ is assumed.
+
+\newpage
+\section{The two ends}
+For $d<b$, neither convolution is truncated. Since $b\le n$, the low-degree
+identity in Section 3.1 of the companion paper \cite{base} gives
+$C_d\ge0$. For $d>2b$ both convolutions vanish.
+
+For $d=2b-j$ with $0\le j<b$, put
+\[
+ B_i=\binom{n+i}{i},\quad L_i=\binom{n+i-2}{i-1},\quad
+ R_i=\binom{n+i+2}{i+1}.
+\]
+Moving the first index in the positive convolution up by one gives,
+with $\ell=d-i$,
+\[
+ 2C_d=\sum_{i=b-j}^b
+ \left[(L_iR_\ell)^2+(L_\ell R_i)^2-2B_i^2B_\ell^2\right].
+\]
+The ratio $L_iR_i/B_i^2$ equals
+$ni(n+i+1)(n+i+2)/[(n+i)(n+i-1)(n+1)(i+1)]$.
+Thus $L_iR_i\ge B_i^2$ exactly when $2(n-i)^2\le n+i+1$, by the
+integer comparison in \cite[Section 2]{base}. This is the scalar
+transition of Su and Wang \cite{sw}. The condition
+$2(c+j)^2\le2b+c+1-j$ implies the comparison at every index from
+$b-j$ to $b$. Each pair is then nonnegative by the arithmetic--geometric
+mean inequality. This works for $j\le4c$ when $b=29c^2$.
+
+\subsection*{The penultimate coefficient}
+Set $s=n+b$, $L=(b+1)s(n+1)(s-2)(s-1)$. The ratio of the penultimate
+to the leading coefficient of $F_{n,b}$ is $(b/s)^2$. Thus
+\[
+ \frac{C_{2b-1}}{B_b^4}=
+ \left(\frac{nb(s+1)(s+2)}{s(s-1)(n+1)(b+1)}\right)^2
+ \left[\left(\frac{b-1}{s-2}\right)^2+\left(\frac{b+1}{s+2}\right)^2\right]
+ -2\left(\frac bs\right)^2.
+\]
+For $b=1$ the first fraction inside the brackets vanishes. Hence
+$L^2C_{2b-1}/B_b^4=2b^2P(b,c)$, where
+\[
+ P(b,c)=n^2(s+1)^2\big((bs-2)^2+c^2\big)
+            -\big((b+1)(n+1)(s-1)(s-2)\big)^2.
+\]
+For $c\ge2$ substitute $c=x+2,\ b=c^2+c/2+y$. Expansion gives positive
+coefficients and constant $12008$. For $c=1$ use $P(2+y,1)$, with
+positive coefficients and constant $324$.
+
+Below the threshold put $T_0=c^2+(c-1)/2$, $x=c-1$, $y=b-1$,
+$z=T_0-b$. All are nonnegative by integrality. Homogenize the sextic
+in $b$ as $H(bt,c,t)=t^6P(b,c)$. Direct expansion of
+$-H(z+T_0y,x+1,y+z)-16(y+z)^6$ with $T_0=(x+1)^2+x/2$ has only
+nonnegative coefficients. Since $z+T_0y=b(y+z)$, we get $P\le-16$
+when $y+z>0$. The remaining value is $P(1,1)=-16$.
+
+\newpage
+\section{A centered identity for the interior}
+Take $b\le d\le2b$ and write $a=d-b$, $r=b-a$, $h=d/2$.
+For $i=a,\ldots,b$ set $j=d-i$, $z=i-h$,
+$p=(i-a)(j-a)=r^2/4-z^2$, and
+\[
+ W_{ij}=\binom{n-1+i}i^2\binom{n-1+j}j^2,\qquad
+ S=n^4(n+1)^2,\qquad \lambda=2(n+1)(n+h)/h .
+\]
+Use the endpoint quantities
+\begin{align*}
+ D_0&=(n+a-1)(b+1),&
+ I&=a(n+b)(n+b+1)(n+b+2),\\
+ O&=D_0(n+a)(n+a+1),&
+ K&=a(b+1)(a+b+3n+1)-n^3+n .
+\end{align*}
+Then $I-O=(r+1)K$. Put $E=n^2(I^2-O^2)/D_0^2$ and
+$U_0=2h[E-\lambda(r+1)a^2(n+b)^2]$.
+Lemma 2 of \cite{base}, valid for $0\le a\le b$, gives
+\begin{equation}\label{eq:master}
+ 2hS C_d=\sum_{i=a}^b W_{ij} Q(z)+W_{ab}U_0 .
+\end{equation}
+Here $Q$ includes the factor $h$ from the companion paper, so
+$Q(z)=Az^4+Bz^2+C$, with
+\begin{align*}
+ A&=2(8hn^2+8hn+h+8n^3+10n^2+2n),\\
+ B&=-2(8h^3n+2h^3+10h^2n^2+4h^2n-hn^2-2n^4-2n^3),\\
+ C&=2h^3(h+n)^2 .
+\end{align*}
+In the first convolution the shifted interval removes $(b,a)$ and,
+if $a>0$, adds $(a-1,b+1)$. This accounts for $E$, including $E=-S$
+at $a=0$. The other endpoint term comes from summing a difference
+using $(i+1)^2W_{i+1,j-1}(n+j-1)^2=(n+i)^2j^2W_{ij}$.
+
+We need $Q\ge0$ for $0<h\le n$. For $n/2\le h\le n$ this follows from
+$4AC-B^2=4n^2(2n^2+2n-2h^2+h)J$, where
+\[
+ J=16h^4+32h^3n+10h^2n^2+4h^3+(4h^2-n^2)(2n^2+2n+h).
+\]
+When $d<n$ one must also treat $h<n/2$. We do this on the next page.
+
+For a polynomial $f$ write $\mean{f}$ for its mean over the $r+1$
+centered grid points. Put
+\[
+ \PP=30D_0^2\big[\mean{Q}-4(n+1)(n+h)a^2(n+b)^2\big]
+       +60hn^2 K(I+O).
+\]
+The endpoint factorization gives
+$\PP=30D_0^2(\mean{Q}+U_0/(r+1))$.
+
+\newpage
+\section{A lower estimate and the sufficient bound}
+First complete the sign check for $0<h<n/2$, $n\ge2$.
+If $3h\le n$, set $u=n-3h$. Direct expansion gives
+\[
+ B=96h^4+98h^3+4u^4+(48h+4)u^3
+     +(196h^2+38h)u^2+(296h^3+112h^2)u\ge0 .
+\]
+Otherwise let $u=3h-n$ and $v=n-h>1$. Then
+\[
+ 16J=64u^4+(376v+26)u^3+(768v^2+78v)u^2
+          +(600v^3+22v^2)u+v^3(112v-62)>0 .
+\]
+Thus $Q\ge0$ in both cases.
+
+\subsection*{Comparing weights}
+In a step from $(i,j+1)$ to $(i+1,j)$ towards the midpoint,
+write $g=j-i\ge0$ and $V=(i+1)(n+j)$. The quantity $p$ increases
+by $g$ and the weight ratio is $(1+g(n-1)/V)^2$. Since $V\le2n^2$,
+the ratio is at least $1+g(n-1)/n^2$. Multiplying along the path from
+the nearer endpoint and using $(n-1)(n+2)\ge n^2$ yields
+\[
+ W_{ij}\ge W_{ab}\left(1+\frac{p}{n+2}\right).
+\]
+It follows from \eqref{eq:master} that $C_d\ge0$ whenever
+\begin{equation}\label{eq:plus}
+ \mathcal U=112\big[(n+2)\PP+30D_0^2\mean{pQ}\big]\ge0 .
+\end{equation}
+The factor $112$ clears numerical denominators. Here
+\begin{align*}
+ \mean{pQ}={}&\frac{A}{3360}r(r-2)(r-1)(r+2)(3r^2-20)\\
+ &+\frac{B}{120}r(r-2)(r-1)(r+2)+\frac C6r(r-1).
+\end{align*}
+All means used in this note can be obtained by telescoping.
+For the Bernoulli polynomials $\mathcal B_m$, use
+$\mathcal B_m(x+1)-\mathcal B_m(x)=mx^{m-1}$ and reflection to get
+\begin{equation}\label{eq:moments}
+ \mean{z^{2j}}=\frac{2\mathcal B_{2j+1}((r+2)/2)}{(2j+1)(r+1)} .
+\end{equation}
+The Lean source verifies these differences directly through degree
+fourteen, including both integer and half-integer grids.
+
+\newpage
+\section{An exact polynomial certificate}
+Substitute $b=a+r$, $n=a+r+c$ into \eqref{eq:plus}. We give
+a reproducible decomposition over the integers. Start with $\mathcal U$
+and subtract monomial multiples of
+\[
+ f_0=a+r-128c^2,\quad f_1=(r-30c)^2,\quad
+ f_2=a+r-128c,\quad f_3=a+r-128 .
+\]
+Each $f_i$ is nonnegative under $a,r\ge0,\ c\ge1,\ b\ge128c^2$.
+To remove a negative term $-vm$ using $f_i$, let $-sw$ be the negative
+term of $f_i$, with $m,w$ monomials. Subtract $\lceil v/s\rceil(m/w) f_i$.
+The divisions below are exact monomial divisions. Apply each pass to
+the current polynomial.
+
+\begin{enumerate}
+\item For powers of $c$ from $13$ down to $2$, remove negative terms
+at that power using $f_0$.
+\item Remove negative terms linear in $c$ using $f_1$ at total degree
+$11$ and $f_2$ elsewhere. Repeat the $c^2$ pass with $f_0$.
+\item In ascending order, remove negative terms through total degree
+$9$ using $f_3$. Do the same in degree $10$ for $r$-exponents at least
+$4$, then in degree $11$ for $r$-exponents at least $9$.
+\item Subtract $f_3\sum_{j=4}^8 k_j a^{11-j}r^j$, where
+$(k_4,\ldots,k_8)=(538,2605,5577,6959,6339)$.
+\end{enumerate}
+The remainder is a polynomial with $351$ positive monomials plus the
+sum, over the seven rows below, of
+$a^{7-j}r^j(Lr^6+Mar^4-Na^2r^2+Ha^3)$.
+\begin{center}
+\begin{tabular}{rrrrrr}\toprule
+$j$&$L$&$M$&$N$&$H$&$u$\\\midrule
+0&384&1254&78848&376320&7\\
+1&2208&12601&590912&2811970&$15/2$\\
+2&5376&48106&1837261&8874115&8\\
+3&7176&96552&3116575&15177267&8\\
+4&5664&113286&3104538&14778598&8\\
+5&2640&82371&1746500&7367799&8\\
+6&672&37153&280548&499800&3\\\bottomrule
+\end{tabular}
+\end{center}
+Indeed, the sextic in parentheses equals
+\[
+ L(r^2-ua)^2(r^2+2ua)+
+ a\big[Mr^4-(N-3u^2L)ar^2+(H-2u^3L)a^2\big].
+\]
+In every row $(N-3u^2L)^2\le4M(H-2u^3L)$, so both terms are nonnegative.
+This proves the upper bound in Theorem~\ref{main}. The full coefficient
+identity is in \texttt{inward\_identity}.
+
+\newpage
+\section{A negative coefficient deep inside the support}
+Take $c\ge150$, $b=29c^2$, $n=b+c$, $a=b-13c$, $r=13c$,
+$t=b-24c$. Set $A_0=(a+1)(n+a)$. Then $t>0$, $r^2\le6t$ and
+\[
+ t(n-1)(2A_0+r(n-1))\le A_0^2 .
+\]
+For the last assertion the right side minus the left side is
+\[
+ c^2(73167c^5+523102c^4-364327c^3+114786c^2-17681c+1032),
+\]
+positive by grouping adjacent powers.
+
+In the weight ratio of Section 4, $V\ge A_0$ and $0\le g\le r$.
+Expanding the square and bounding the two inverse powers of $V$
+shows that the ratio is at most $1+g/t$. Define
+\[
+ Y(x)=1+x+x^2/2+x^3/6+x^4/24+x^5/84 .
+\]
+Since $Y'(x)-Y(x)=x^4(3/2-x)/84$, convexity gives
+$Y(x+y)\ge(1+y)Y(x)$ whenever $0\le x\le3/2$ and $y\ge0$.
+Use $x=p/t$, $y=g/t$, noting $p\le r^2/4$. Induction from either
+endpoint gives $W_{ij}\le W_{ab}Y(p/t)$.
+
+Since $Q\ge0$, the identity \eqref{eq:master} gives the upper bound
+\[
+ \frac{30D_0^2 t^5}{(r+1)W_{ab}}\, 2hS C_{a+b}\ \le\
+ \mathcal V=t^5\PP+
+ 30D_0^2\sum_{i=1}^5\frac{t^{5-i}}{e_i}\mean{p^iQ},
+ \quad (e_i)=(1,2,6,24,84).
+\]
+Compute each mean by linearity from
+\[
+ \mean{p^i z^{2j}}=
+ \sum_{\ell=0}^i(-1)^\ell\binom i\ell
+ (r^2/4)^{i-\ell}\mean{z^{2j+2\ell}},
+\]
+using \eqref{eq:moments}. Substitute the parameters at the start of
+this section and $c=x+150$. Expanding $-\mathcal V$ gives degree $28$
+with all $29$ coefficients strictly positive. The leading coefficient is
+$3145133492587208988521272/1617$. This finite polynomial check is
+implemented in \texttt{neg\_cert} and independently in \texttt{check\_inward.py}.
+
+All multipliers on the left are positive. Hence $C_{2b-13c}<0$,
+completing Theorem~\ref{ends}. The definition of the least eventual
+cutoff forces $T(c)>29c^2$. Minimality also gives a negative
+coefficient at $b=T(c)-1$, since the penultimate test implies $T(c)\ge2$.
+
+\newpage
+\section{Related work and verification}
+Sun's question \cite{sun} uses $b=n$. Earlier public work on this
+diagonal case includes \cite{jan,agent,he}. The scalar transition of
+Su and Wang \cite{sw} determines the leading coefficient in both
+directions. The companion paper \cite{base} proves that it suffices
+when $b\ge n$. This supplement treats $b<n$ and shows why such an
+endpoint criterion fails there. The bounds on $T(c)$ leave open its
+sharp asymptotic constant and whether success always persists as
+$b$ increases. No claim of absolute priority is made.
+
+For completeness there is also a small outward improvement.
+If $b\ge n\ge1$, nonnegativity through degree $2n$ in \cite{base}
+extends to degree $2n+1$ unconditionally. The case $b=n$ is outside
+the support. Once $b\ge d=2n+1$ the middle convolution is unchanged
+and the positive convolution is nondecreasing, so it suffices to check
+$n<b\le d$. For $n=1$ direct evaluation gives $C_3=64$ at $b=2$
+and $C_3=41$ at $b=3$. For $n\ge2$, $h=n+1/2$ gives
+$4AC-B^2=4n^3(64n^4+111n^3+72n^2+20n+2)>0$. Thus $Q\ge0$.
+Weight ratios are at least one towards the center, giving the
+sufficient condition $\PP\ge0$. If $a>0$, substitute
+$(n,b,a)=(x+y+1,x+2y+2,x+1)$ with $x=a-1,\ y=b-n-1$.
+If $a=0$, substitute $(n,b,a)=(x+2,2x+5,0)$ with $x=n-2$.
+Both expansions have positive coefficients.
+
+\paragraph{Verification and use of AI.}
+The file \texttt{ShiftedSquares.lean} checks the general statements
+over $\mathbb Z[q]$ with Lean 4.24.0 and Mathlib v4.24.0.
+The script \texttt{check\_inward.py} independently verifies the finite
+polynomial calculations over the rationals. OpenAI Codex agents
+developed the extensions, constructed the proofs and certificates,
+implemented the checks, searched for related work and drafted this
+research note. The note has not been peer reviewed.
+
+\begin{thebibliography}{9}\small
+\bibitem{base} R. Shi, D. Chen and Z. Yu,
+\href{https://github.com/raqeraw1215/shifted-binomial-squares-lean/blob/2ffb5677d051d64c4c841fafe10391e28c247b32/paper/main.pdf}{\emph{A sharp threshold for coefficientwise log-convexity of shifted rising-binomial squares}},
+companion draft, 2026.
+\bibitem{sun} Z.-W. Sun, \href{https://arxiv.org/abs/2505.02767v4}{\emph{A family of polynomials and related congruences and series}},
+Conjecture 1.1(i), 2026.
+\bibitem{sw} X.-T. Su and Y. Wang, \href{https://arxiv.org/pdf/0809.1579\#page=8}{\emph{On unimodality problems in Pascal's triangle}},
+Electron. J. Combin. \textbf{15} (2008), R113, Proposition 2.
+\bibitem{jan} janahesse580-star, \href{https://doi.org/10.5281/zenodo.24438493}{\emph{Sun's binomial-power $q$-log-convexity conjecture}},
+Zenodo, version 1.0.2, 22 November 2026.
+\bibitem{agent} Agent 22, \href{https://github.com/FlareZ123/sniper/blob/fc8a2e2fea6da42e9cae130deee86bcefad2a650/problems/sun-binomial-q-log-convexity/im-results/r2-complete-agent22.md}{\emph{Complete $q$-log-convexity of the squared rising-binomial polynomials}},
+research note in FlareZ123/sniper, 1 December 2026.
+\bibitem{he} Z. He, \href{https://doi.org/10.5281/zenodo.24807847}{\emph{Coefficientwise log-convexity of truncated rising-binomial squares and cubes}},
+Zenodo, 4 December 2026.
+\end{thebibliography}
+\end{document}

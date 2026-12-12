@@ -18,9 +18,21 @@ D_{n,c}\in\mathbb Z_{\ge0}[q]
 c^2\le n+\lceil c/2\rceil.
 $$
 
-All coefficients through degree $2n$ are nonnegative even when the top coefficient is negative. Only $c=0$ and $c=1$ work for every $n\ge1$.
+All coefficients through degree $2n+1$ (including the supplement) are nonnegative even when the top coefficient is negative. Only $c=0$ and $c=1$ work for every $n\ge1$.
 
 [Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Lean source](ShiftedSquares.lean) · [Verification log](verification.txt)
+
+## Supplement on inward truncations
+
+[English proof (PDF)](paper/inward.pdf) · [中文完整证明](Inward-ZH.md) · [LaTeX](paper/inward.tex) · [Polynomial checks](check_inward.py)
+
+Write $F_{n,b}=\sum_{i=0}^b\binom{n+i}{i}^2q^i$ and $C_d=[q^d]\bigl(F_{n-1,b-1}F_{n+1,b+1}-F_{n,b}^2\bigr)$. In this supplement the offset is measured **inward**, so $n=b+c$ with $b,c\ge1$. Let $T(c)$ be the least positive integer such that all coefficients are nonnegative for every $b\ge T(c)$.
+
+- The penultimate coefficient $C_{2b-1}$ is strictly positive exactly when $b\ge c^2+\lceil c/2\rceil$. Below this threshold it is strictly negative.
+- For every $c\ge1$, we have $c^2+\lceil c/2\rceil\le T(c)\le128c^2$. For $c\ge150$, the stronger bound $29c^2<T(c)\le128c^2$ holds. The exact cutoff remains open.
+- For every $c\ge150$, take $b=29c^2$. Every coefficient below degree $b$ and the highest $4c+1$ coefficients are nonnegative, yet $C_{2b-13c}<0$. Testing nonnegativity in any fixed number of positions at both ends can therefore miss a negative coefficient.
+
+The supplement also extends the unconditional outward range to $d\le2n+1$. The original manuscript remains unchanged. The separate supplement describes its use of AI.
 
 ## Reproduction
 
@@ -37,6 +49,8 @@ The file prints the definitions and audits the following theorems in the namespa
 - `all_iff_top` proves equivalence with the sign at the top degree.
 - `sharp_threshold` gives the criterion for arbitrary nonnegative offsets.
 - `all_centers_iff` classifies offsets that work for every positive center.
+
+For the supplement, see `Penultimate.inward_sign`, `inward_eventual`, `inward_obstruction`, `onset_quadratic`, `no_fixed_window` and `through_twice_row_add_one` in the same file. Run `python check_inward.py` to check the additional polynomial identities and `tectonic paper/inward.tex` to typeset the supplement.
 
 The recorded checks use only `propext`, `Classical.choice` and `Quot.sound`. The Lean proof uses integer polynomials and rational inequalities. The Python script is an independent check of the finite polynomial expansions. Run `python check_certificate.py` with SymPy 1.14.0 installed. The LaTeX file has an inline bibliography and compiles with `tectonic paper/main.tex`.
 

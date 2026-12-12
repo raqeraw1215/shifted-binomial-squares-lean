@@ -1,6 +1,6 @@
 Lean (version 4.24.0, x86_64-w64-windows-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
 Mathlib revision f897ebcf72cd16f89ab4577d0c826cd14afaafc7
-Source SHA256 4331462b8985cb41c7c2e93fb54dfc34b69e9f1645a6393b50ecf3c04915279b
+Source SHA256 41631236512b7791391ee9a715f9f77a08cd95913fb369122d67f24cc0eaf88d
 LEAN_PATH contains only Mathlib and its dependencies.
 lean -DwarningAsError=true ShiftedSquares.lean
 def SunSquare.P : ℕ → Polynomial ℤ :=
@@ -41,5 +41,51 @@ SunSquare.Shift.sharp_threshold (n c : ℕ) (hn : 1 ≤ n) :
 'SunSquare.Shift.all_iff_top' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SunSquare.Shift.sharp_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SunSquare.Shift.all_centers_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-
+'SunSquare.Shift.first_above_twice_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.inward_window_of_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.inward_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.Penultimate.nonnegative_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.inward_top_test_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.Penultimate.inward_strict_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.Penultimate.inward_nonnegative_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.localQ_nonneg_inward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.inward_cleared_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.W_min_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.W_min_plus_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.inward_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.inward_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.extra_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.enhanced_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.inward_eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.grid2_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.grid4_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.grid6_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.grid8_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.grid10_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.grid12_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.grid14_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.W_max_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.neg_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.corr_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.negative_middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.inward_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.onset_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.onset_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.onset_last_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.onset_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+SunSquare.Shift.Penultimate.inward_sign (b c : ℕ) (hb : 1 ≤ b) (hc : 1 ≤ c) :
+  if c ^ 2 + (c + 1) / 2 ≤ b then 0 < (D (b + c) b).coeff (2 * b - 1) else (D (b + c) b).coeff (2 * b - 1) < 0
+SunSquare.Shift.inward_eventual (b c : ℕ) (hc : 1 ≤ c) (hb : 128 * c ^ 2 ≤ b) (d : ℕ) : 0 ≤ (D (b + c) b).coeff d
+SunSquare.Shift.inward_obstruction (c : ℕ) (hc : 150 ≤ c) :
+  (D (29 * c ^ 2 + c) (29 * c ^ 2)).coeff (58 * c ^ 2 - 13 * c) < 0
+SunSquare.Shift.onset_quadratic (c : ℕ) (hc : 150 ≤ c) : 29 * c ^ 2 < onset c ∧ onset c ≤ 128 * c ^ 2
+SunSquare.Shift.no_fixed_window (k : ℕ) :
+  ∃ b c d,
+    1 ≤ c ∧
+      k < d ∧
+        d + k < 2 * b ∧
+          (∀ i ≤ k, 0 ≤ (D (b + c) b).coeff i ∧ 0 ≤ (D (b + c) b).coeff (2 * b - i)) ∧ (D (b + c) b).coeff d < 0
+'SunSquare.Shift.no_fixed_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.through_twice_row_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 Exit code 0
+58 axiom audits. Every list consists of propext, Classical.choice and Quot.sound.
