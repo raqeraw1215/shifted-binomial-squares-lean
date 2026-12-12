@@ -1,0 +1,45 @@
+Lean (version 4.24.0, x86_64-w64-windows-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib revision f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+Source SHA256 4331462b8985cb41c7c2e93fb54dfc34b69e9f1645a6393b50ecf3c04915279b
+LEAN_PATH contains only Mathlib and its dependencies.
+lean -DwarningAsError=true ShiftedSquares.lean
+def SunSquare.P : ℕ → Polynomial ℤ :=
+fun n => ∑ k ∈ Finset.range (n + 1), (Polynomial.monomial k) (↑((n + k).choose k) ^ 2)
+SunSquare.sun_square (n : ℕ) (hn : 1 ≤ n) (d : ℕ) :
+  0 ≤ (SunSquare.P (n - 1) * SunSquare.P (n + 1) - SunSquare.P n ^ 2).coeff d
+'SunSquare.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.WZ.certificate_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.WZ.W_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.localQ_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.quartic_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.meanWithEdge_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.weighted_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.sun_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.conjecture_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.certificate_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.top_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.coeff_high_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.top_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.coeff_below_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.W_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.middle_of_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.coeff_one_two_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.cleared_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.middle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SunSquare.Shift.P : ℕ → ℕ → ℤ[X] :=
+fun n b => ∑ i ∈ Finset.range (b + 1), (Polynomial.monomial i) (↑((n + i).choose i) ^ 2)
+def SunSquare.Shift.D : ℕ → ℕ → ℤ[X] :=
+fun n b => P (n - 1) (b - 1) * P (n + 1) (b + 1) - P n b ^ 2
+def SunSquare.Shift.shifted : ℕ → ℕ → ℤ[X] :=
+fun n c => P n (n + c)
+SunSquare.Shift.all_iff_top (n b : ℕ) (hn : 1 ≤ n) (hnb : n ≤ b) :
+  (∀ (d : ℕ), 0 ≤ (D n b).coeff d) ↔ 0 ≤ (D n b).coeff (2 * b)
+SunSquare.Shift.sharp_threshold (n c : ℕ) (hn : 1 ≤ n) :
+  (∀ (d : ℕ), 0 ≤ (shifted (n - 1) c * shifted (n + 1) c - shifted n c ^ 2).coeff d) ↔ c ^ 2 ≤ n + (c + 1) / 2
+'SunSquare.Shift.through_twice_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.all_iff_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.sharp_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunSquare.Shift.all_centers_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Exit code 0

@@ -1,0 +1,351 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1.08in]{geometry}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+
+\newcommand{\coeff}[1]{[q^{#1}]}
+\newcommand{\Lean}{\textsc{Lean}}
+\newcommand{\source}{\texttt{ShiftedSquares.lean}}
+\setlength{\emergencystretch}{1.5em}
+\title{A sharp threshold for coefficientwise log-convexity\\ of shifted rising-binomial squares}
+\author{}
+\date{\vspace{-2em}\small Preprint draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For integers $c,n\ge0$ put $P_{n,c}(q)=\sum_{k=0}^{n+c}\binom{n+k}{k}^2q^k$.
+We prove that, at a fixed index $n\ge1$, every coefficient of
+$P_{n-1,c}P_{n+1,c}-P_{n,c}^2$ is nonnegative if and only if
+$n\ge c^2-\lceil c/2\rceil$. Thus the leading coefficient alone decides
+coefficientwise log-convexity. The threshold agrees with the one found by
+Su and Wang for a vertical ray of Pascal's triangle. In fact, the coefficients
+through degree $2n$ are nonnegative for every outward shift, even before the
+threshold. The proof combines a quartic summation identity with a pairing
+argument above degree $2n$. We formalize the theorem in Lean 4.
+\end{abstract}
+
+\section{The threshold}
+Write $F_{n,b}=\sum_{k=0}^b\binom{n+k}{k}^2q^k$ and, for $n,b\ge1$, put
+\[
+ D_{n,b}=F_{n-1,b-1}F_{n+1,b+1}-F_{n,b}^2,\qquad
+ C_d=\coeff dD_{n,b}.
+\]
+Thus $P_{n,c}=F_{n,n+c}$. We order polynomials coefficientwise.
+\begin{theorem}\label{thm}
+Let $1\le n\le b$ and $c=b-n$.
+For every $0\le d\le 2n$ one has $C_d\ge0$. Moreover,
+\[
+ D_{n,b}\in\Z_{\ge0}[q]
+ \quad\Longleftrightarrow\quad C_{2b}\ge0
+ \quad\Longleftrightarrow\quad c^2\le n+\lceil c/2\rceil .
+\]
+\end{theorem}
+For example, shift $2$ first works at $n=3$, and shift $3$ at $n=7$.
+Only shifts $0$ and $1$ work at every $n\ge1$.
+The direction of the shift matters. At $(n,b)=(2,1)$ the leading
+coefficient is positive but $C_1=-2$.
+
+The case $c=0$ is the square case of the second family in
+Sun's Conjecture~1.1(i) \cite{Sun}. Earlier proofs for this case
+appear in \cite{J,A}. See also the treatment of squares and cubes in \cite{He}. The argument below shares the binomial weights,
+the finite summation by parts and the endpoint comparison with those
+proofs. The low-degree identity agrees with \cite[Section~2]{A}.
+For upper degrees we choose a constant multiplier that leaves a
+nonnegative quartic. This allows us to use just the second and fourth
+moments on a finite grid and to vary the cutoff independently of the row.
+
+The leading coefficient involves the sequence
+$V_n(c)=\binom{2n+c}{n}$. Its transition index is due to
+Su and Wang \cite[Proposition~2]{SW}. The content of
+Theorem~\ref{thm} is that no other coefficient delays this transition.
+We give all details, including the scalar calculation.
+
+\section{The leading coefficient and the upper tail}
+Put $B_k=\binom{n+k}{k}$ and, for $k\ge1$, define
+\[
+ L_k=\binom{n+k-2}{k-1},\qquad R_k=\binom{n+k+2}{k+1}.
+\]
+For $s=n+k$ the ratio $L_kR_k/B_k^2$ is
+$nk(s+1)(s+2)/((n+1)(k+1)s(s-1))$.
+Twice the difference between its numerator and denominator is
+\[
+ s(s+2)-(2s+1)(n-k)^2.
+\]
+Since $s\ge2$, the number $s(s+2)/(2s+1)$ lies strictly between
+$(s+1)/2$ and $(s+2)/2$. The integrality of $(n-k)^2$ gives
+\begin{equation}\label{eq:stable}
+ L_kR_k\ge B_k^2\quad\Longleftrightarrow\quad
+ 2(n-k)^2\le n+k+1 .
+\end{equation}
+At $k=b$, the sign of $C_{2b}=(L_bR_b)^2-B_b^4$
+is therefore determined by $2c^2\le2n+c+1$, as asserted.
+
+Suppose this condition holds. It implies $b\le2n$, since
+$c\ge n+1$ would give $2c^2>2n+c+1$.
+For $2n<d\le2b$, set $j=d-i$. Changing the first summation
+index in the outer product from $i-1$ to $i$ gives
+\begin{equation}\label{eq:pair}
+ 2C_d=\sum_{i=d-b}^{b}\big((L_iR_j)^2+(L_jR_i)^2-2B_i^2B_j^2\big).
+\end{equation}
+Every index $k=i,j$ is in $[2n+1-b,b]$. To see that
+\eqref{eq:stable} holds throughout this interval, write $w=k-n$.
+The convex quadratic $2w^2-w$ takes its maximum on $[1-c,c]$
+at $c$, since its values at $c$ and $1-c$ differ by $2c-1\ge1$.
+Here the tail is nonempty only for $c\ge1$. Thus
+$(L_iR_j)(L_jR_i)\ge B_i^2B_j^2$ and each summand in
+\eqref{eq:pair} is nonnegative. Degrees above $2b$ vanish.
+
+\section{Symmetric sums on the truncated interval}
+It remains to treat $1\le d\le2n$, since $C_0=0$.
+No assumption on $C_{2b}$ will be needed. Set
+\[
+ a=\max(0,d-b),\quad t=\min(b,d),\quad
+ u_k=\binom{n-1+k}{k}^{\!2},\quad W_{ij}=u_i u_j,\quad
+ S=n^4(n+1)^2 .
+\]
+Throughout the sums below $j=d-i$, so $a+t=d$. Put
+$X=n+i$, $Y=n+j$, $\delta=i-j$ and
+\begin{align*}
+ T_{ij}&=n^2\bigl[X^2(X+1)^2+Y^2(Y+1)^2\bigr]-2(n+1)^2X^2Y^2,\\
+ G_{ij}&=X^2j^2(\delta+1)-i^2Y^2(\delta-1).
+\end{align*}
+\begin{lemma}\label{lem:sum}
+For any constant $\lambda$,
+\begin{equation}\label{eq:master}
+ 2S C_d=\sum_{i=a}^t W_{ij}(T_{ij}+\lambda G_{ij})
+       +2W_{at}\bigl(E-\lambda(t-a+1)a^2(n+t)^2\bigr),
+\end{equation}
+where $E=0$ if $d<b$, $E=-S$ if $d=b$, and for $d>b$,
+\begin{equation}\label{eq:E}
+ E=n^2\left[
+ \left(\frac{a(n+b)(n+b+1)(n+b+2)}{(n+a-1)(b+1)}\right)^2
+ -(n+a+1)^2(n+a)^2\right].
+\end{equation}
+\end{lemma}
+\begin{proof}
+First evaluate both convolutions on $[a,t]$. Multiplication by $S$
+turns their summands into $W_{ij}n^2Y^2(Y+1)^2$ and
+$W_{ij}(n+1)^2X^2Y^2$, respectively. Adding the reflected sum
+gives the expression with $T_{ij}$. The actual first interval is
+$[\max(0,d-b-1),\min(b-1,d)]$. At $d=b$ this removes the term
+$(b,0)$. For $d>b$ it removes $(b,a)$ and adds $(a-1,b+1)$.
+The two ratios $u_{a-1}/u_a=a^2/(n+a-1)^2$ and
+$u_{b+1}/u_b=(n+b)^2/(b+1)^2$ give \eqref{eq:E}.
+
+For $j\ge1$ the recurrence $(k+1)^2u_{k+1}=(n+k)^2u_k$ gives
+\[
+ W_{ij}X^2j^2=W_{i+1,j-1}(i+1)^2(n+j-1)^2 .
+\]
+The difference $\delta$ increases by two at the next index.
+Consequently successive terms cancel in $\sum W_{ij}G_{ij}$,
+leaving $2W_{at}(t-a+1)a^2(n+t)^2$ at the endpoints.
+Subtracting that contribution gives \eqref{eq:master}.
+\end{proof}
+
+\subsection{A choice for low degrees}
+Suppose $1\le d\le n$, so $a=0$. Write
+$L=2nd+d+4n^2+4n$ and $K_{ij}=dT_{ij}+LG_{ij}$.
+The choice $\lambda=L/d$ cancels the constant term in $\delta$:
+\begin{align}
+4K_{ij}={}&2n(d+2n)\big[(n-d)(d+2n)+2n-d\big]\delta^2 \notag\\
+          &+2n(2dn+d+4n^2+5n+1)\delta^4 .\label{eq:low}
+\end{align}
+Both terms are nonnegative. The sole correction in this range occurs
+when $d=b=n$. Splitting $2dS W_{0n}$ equally between the two endpoints
+is legitimate since $K_{0n}-nS=K_{n0}-nS=n^5(2n^2+n+1)>0$.
+This proves the assertion through degree $n$.
+
+\subsection{A quartic for the remaining degrees}
+For $n<d\le2n$ let $h=d/2$ and $z=i-h$. Increasing the previous
+multiplier by one gives
+\[
+ \lambda=\frac{2(n+1)(n+h)}h,\qquad Q(z)=T_{ij}+\lambda G_{ij}.
+\]
+The change supplies a positive constant term. In detail,
+$hQ(z)=Az^4+Bz^2+C$, with
+\begin{align*}
+ A&=2(8hn^2+8hn+h+8n^3+10n^2+2n),\\
+ B&=-2(8h^3n+2h^3+10h^2n^2+4h^2n-hn^2-2n^4-2n^3),\\
+ C&=2h^3(h+n)^2 .
+\end{align*}
+Expansion gives $4AC-B^2=4n^2(2n^2+2n-2h^2+h)J$, where
+\[
+ J=16h^4+32h^3n+10h^2n^2+4h^3+(4h^2-n^2)(2n^2+2n+h).
+\]
+All factors are nonnegative since $n/2\le h\le n$. Thus $A>0$ and
+$4AhQ(z)=(2Az^2+B)^2+4AC-B^2\ge0$.
+This already treats $d<b$, where $E=a=0$.
+
+For $b\le d\le2n$ we have $t=b$, $a=d-b$ and $r=b-a$.
+The endpoint weight is minimal. Indeed,
+$(j+1)(n+i)-(i+1)(n+j)=(n-1)(j-i)\ge0$ for $i\le j$,
+so $W_{i+1,j}\ge W_{i,j+1}$. Iterate from either end.
+The mean of $hQ$ on the grid $-r/2,-r/2+1,\ldots,r/2$ equals
+\[
+ M=A\frac{r(r+2)(3r^2+6r-4)}{240}+B\frac{r(r+2)}{12}+C .
+\]
+For example, the centered differences $f(z+1/2)-f(z-1/2)$
+of $z^5/5-z^3/6+7z/240$ and $z^3/3-z/12$ are $z^4$ and $z^2$.
+Summing proves the formula for either parity of $r$. Since $Q\ge0$,
+\eqref{eq:master} now gives
+\begin{equation}\label{eq:U}
+ 2hS C_d\ge W_{ab}U,\qquad
+ U=(r+1)M+2h\big[E-\lambda(r+1)a^2(n+b)^2\big].
+\end{equation}
+The following section proves $U\ge0$ by polynomial arithmetic.
+
+\section{The boundary inequality}
+We first give the certificate for $b>n$. If $n=1$ and
+$n<d\le2n$ with $d\ge b>n$, then $b=d=2$ and $C_2=11$.
+Hence we may assume $n\ge2$. Formula~\eqref{eq:E} is now valid
+even for $a=0$, since its denominator is positive and it gives $-S$ there.
+Set
+\begin{align*}
+ D_0&=(n+a-1)(b+1),&
+ I&=a(n+b)(n+b+1)(n+b+2),\\
+ O&=D_0(n+a)(n+a+1),&
+ K&=a(b+1)(a+b+3n+1)-n^3+n .
+\end{align*}
+In particular $I-O=(r+1)K$. Factoring this difference removes
+$r+1$ from the denominator, giving the polynomial
+\begin{align}
+ \mathcal P
+ &=\frac{30D_0^2 U}{r+1}\notag\\
+ &=30D_0^2\big[M-4(n+1)(h+n)a^2(n+b)^2\big]
+   +30(a+b)n^2K(I+O).\label{eq:poly}
+\end{align}
+Here $r=b-a$ and $h=(a+b)/2$.
+Introduce the nonnegative integers $x=2n-d$ and $y=b-n-1$.
+Thus
+\[
+ n=a+x+y+1,\qquad b=a+x+2y+2,\qquad r=x+2y+2 .
+\]
+The expansion of \eqref{eq:poly} in $a,x,y$ has just eight
+negative coefficients. The following table gives one quadratic form
+for each. A row $(m,L,N,H)$ denotes $m(Lx^4-Nax^2+Ha^2)$.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+$m$&$L$&$N$&$H$\\ \midrule
+$a^7$&48&800&3840\\
+$a^6x$&276&4584&26400\\
+$a^6y$&2592&1824&37440\\
+$a^5x^2$&672&10492&70032\\
+$a^5xy$&7236&12232&230448\\
+$a^4x^3$&897&11674&91316\\
+$a^4x^2y$&10878&10216&552944\\
+$a^3x^4$&708&5269&61228\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each row has $L>0$ and $4LH>N^2$, so each contribution is
+nonnegative by completing the square. Subtracting all eight rows
+from $\mathcal P$ leaves $323$ monomials with positive coefficients.
+For reproducibility, the coefficient extraction below gives the entire
+sign check in the polynomial ring $\mathbb Q[a,x,y]$. The Lean file
+also lists the remainder explicitly and proves the polynomial identity.
+
+\noindent\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+P := expand the right side of (7) at n=a+x+y+1, b=a+x+2*y+2
+for (m,L,N,H) in the table:
+    P := P - m*(L*x^4 - N*a*x^2 + H*a^2)
+expand P and collect like terms
+for i = 0,...,11:
+    for j = 0,...,11-i:
+        for k = 0,...,11-i-j:
+            check coefficient(P,a^i*x^j*y^k) >= 0
+\end{verbatim}
+\end{minipage}
+The degree bound $11$ follows directly from \eqref{eq:poly}.
+These are coefficient checks on a fixed polynomial, and hold for
+the entire nonnegative octant. Since $D_0>0$, we obtain $U\ge0$.
+
+\subsection{The diagonal}
+For completeness, we include the smaller certificate for $b=n$.
+In this case $d>n$ gives $a\ge1$, $n=a+r$, and $h=(2a+r)/2$.
+Let
+\begin{align*}
+ V={}&6r^2(a+r)(2a+r)(4a+3r)\\
+   &-(400a^4+1084a^3r+996a^2r^2+319ar^3+9r^4).
+\end{align*}
+In \eqref{eq:U}, cancel $(n+b+2)/(b+1)=2$ in \eqref{eq:E}.
+The polynomial
+\[
+ \left.\left(\frac{360(4a+3r)(2a+r-1)^2U}{r+1}-V^2\right)
+ \right|_{a=w+1}
+\]
+has coefficient array given below. Row $j$ and column $k$ give
+the coefficient of $r^jw^k$, with blank entries equal to zero.
+\begin{center}\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}crrrrrrrrr@{}}
+\toprule
+$j\backslash k$&0&1&2&3&4&5&6&7&8\\ \midrule
+0&70400&563200&1925120&3665920&4236800&3020800&1280000&286720&24320\\
+1&335488&2318848&6700128&10462400&9481184&4933248&1336576&138880&\\
+2&665072&3897600&9282984&11457784&7671408&2604288&340208&&\\
+3&726640&3536816&6737548&6250480&2799920&476992&&&\\
+4&503272&1990768&2912268&1857232&431992&&&&\\
+5&248604&768840&786528&263952&&&&&\\
+6&89915&194182&103367&&&&&&\\
+7&19182&21306&&&&&&&\\
+8&1251&&&&&&&&\\ \bottomrule
+\end{tabular}
+\end{center}
+As $w=a-1\ge0$, the positive constant term gives $U>0$.
+By \eqref{eq:U} this gives $C_d\ge0$ in the last case and
+completes the proof of Theorem~\ref{thm}. \hfill$\square$
+
+\section{Verification and provenance}
+The accompanying file \texttt{ShiftedSquares.lean} uses Lean 4.24.0
+and Mathlib v4.24.0. The definitions are polynomials over $\Z$;
+the intermediate bounds use rational arithmetic. In the namespace
+\texttt{SunSquare.Shift}, the statements
+\texttt{through\_twice\_row}, \texttt{all\_iff\_top} and
+\texttt{sharp\_threshold} give the three assertions above.
+The last theorem uses natural-number division, so
+$(c+1)/2$ denotes $\lceil c/2\rceil$ there.
+The file has no project-local imports. The axiom check for each assertion
+returns only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The supplementary script
+\texttt{check\_certificate.py} reproduces both polynomial expansions
+independently of Lean.
+
+\paragraph{Use of AI.}
+OpenAI Codex agents were used to investigate the problem, develop the
+proof and its algebraic certificates, write and check the Lean formalization,
+search for related work, and draft this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{A}
+Agent 22, \emph{Complete $q$-log-convexity of the squared rising-binomial
+polynomials}, research note in \texttt{FlareZ123/sniper}, 1 December 2026,
+\href{https://github.com/FlareZ123/sniper/blob/fc8a2e2fea6da42e9cae130deee86bcefad2a650/problems/sun-binomial-q-log-convexity/im-results/r2-complete-agent22.md}{commit \texttt{fc8a2e2}}.
+\bibitem{He}
+Z. He, \emph{Coefficientwise log-convexity of truncated rising-binomial
+squares and cubes}, Zenodo, 4 December 2026.
+\href{https://doi.org/10.5281/zenodo.24807847}{doi:10.5281/zenodo.24807847}.
+\bibitem{J}
+janahesse580-star, \emph{Sun's binomial-power $q$-log-convexity
+conjecture: $m=2,3$ proofs and $m\ge4$ counterexamples}, version 1.0.2,
+Zenodo, 22 November 2026.
+\href{https://doi.org/10.5281/zenodo.24438493}{doi:10.5281/zenodo.24438493}.
+\bibitem{SW}
+X.-T. Su and Y. Wang, \emph{On unimodality problems in Pascal's triangle},
+Electron. J. Combin. \textbf{15} (2008), R113.
+\href{https://arxiv.org/abs/0809.1579}{arXiv:0809.1579}.
+\bibitem{Sun}
+Z.-W. Sun, \emph{A family of polynomials and related congruences and series},
+Front. Comb. Number Theory \textbf{2} (2026), 1--22.
+\href{https://arxiv.org/abs/2505.02767v4}{arXiv:2505.02767v4}.
+\end{thebibliography}
+\end{document}
