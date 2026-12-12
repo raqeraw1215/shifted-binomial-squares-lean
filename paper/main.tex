@@ -14,8 +14,12 @@
 \newcommand{\source}{\texttt{ShiftedSquares.lean}}
 \setlength{\emergencystretch}{1.5em}
 \title{A sharp threshold for coefficientwise log-convexity\\ of shifted rising-binomial squares}
-\author{}
-\date{\vspace{-2em}\small Preprint draft}
+\author{Ryan Shi \and Daniel Chen \and Zhengyang Yu}
+\date{\small Preprint draft}
+\hypersetup{
+  pdftitle={A sharp threshold for coefficientwise log-convexity of shifted rising-binomial squares},
+  pdfauthor={Ryan Shi, Daniel Chen, Zhengyang Yu}
+}
 \begin{document}
 \maketitle
 
@@ -320,11 +324,14 @@ returns only \texttt{propext}, \texttt{Classical.choice} and
 \texttt{check\_certificate.py} reproduces both polynomial expansions
 independently of Lean.
 
-\paragraph{Use of AI.}
-OpenAI Codex agents were used to investigate the problem, develop the
-proof and its algebraic certificates, write and check the Lean formalization,
-search for related work, and draft this manuscript.
+\paragraph{Research process and use of AI.}
+The project began with a request to study the square case of Sun's
+conjecture and verify the proof in Lean. A follow-up request asked
+for a generalization. OpenAI Codex agents proposed the shifted family,
+developed the proof and its algebraic certificates, wrote and ran the
+Lean formalization, searched for related work, and drafted this manuscript.
 
+\clearpage
 \begin{thebibliography}{9}
 \bibitem{A}
 Agent 22, \emph{Complete $q$-log-convexity of the squared rising-binomial

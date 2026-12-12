@@ -1,5 +1,7 @@
 # A sharp threshold for coefficientwise log-convexity of shifted rising-binomial squares
 
+**Ryan Shi, Daniel Chen, and Zhengyang Yu** · Preprint draft
+
 For integers $n,c\ge 0$, define
 
 $$
@@ -44,4 +46,6 @@ The transition for the leading coefficient comes from a vertical ray of Pascal's
 
 The zero offset is the square case of the second family in Sun's Conjecture 1.1(i). The cited public proofs cover this case and use related summation and boundary techniques. [Sun](https://arxiv.org/html/2505.02767v4) · [November 22 archive](https://doi.org/10.5281/zenodo.24438493) · [December 1 proof](https://github.com/FlareZ123/sniper/blob/fc8a2e2fea6da42e9cae130deee86bcefad2a650/problems/sun-binomial-q-log-convexity/im-results/r2-complete-agent22.md) · [He](https://doi.org/10.5281/zenodo.24807847)
 
-OpenAI Codex agents contributed to proof discovery, computation, formalization, literature searches, and drafting. The accompanying manuscript is a preprint draft.
+## Research process and use of AI
+
+The project began with a request to study the square case of Sun's conjecture and verify the proof in Lean. A follow-up request asked for a generalization. OpenAI Codex agents proposed the shifted family, developed the proof and its algebraic certificates, wrote and ran the Lean formalization, searched for related work, and drafted the manuscript.
